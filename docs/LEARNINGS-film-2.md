@@ -128,3 +128,6 @@ channel style, so the look was reused, not pitched.
   command line): record the exact command line of each texture next to it.
 - `film.register` copies the BUILDERS dict: a module reload after register is silently ignored (old builder runs).
 - Submitting shots in a loop that skips failures breaks queue order: stop the loop on the first failure.
+- I-fix + sequence D (Opus, 35 tool calls): 158,080 tokens. Blender building done at ~1.539M (hard cap 1.6M).
+  Remaining: render time only (free), one lean Sonnet assembly of the two 9:16 parts. 16:9 clips handed to the
+  Mac-side session (plates are already on its disk: no transfer, no tokens here).
