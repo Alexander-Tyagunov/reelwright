@@ -119,3 +119,12 @@ channel style, so the look was reused, not pitched.
   and caught a defect three agents missed: the barred capital I of hand_lettering reads as "Z" at strip scale
   ("Zgnore"). Checks at 100% crop miss glyph confusions that a phone-size view shows: check lettering at the
   delivery size too. Fix + sequence D (F3) given to one agent to save a cold start (~30k).
+
+## SupportGuard: capital I read as Z (2026-11-29)
+- Bars added to a handwriting font's capital I at the glyph's bbox read as "Z" on a phone: the font's stem is slanted,
+  so the bars meet its opposite ends. `lettering.hand_lettering(flags="I")` now draws the I whole (straight stem,
+  level symmetric serifs). Check every flagged glyph at phone size, not only at 100 %.
+- Re-making a texture with a default argument changed its size (the customer note had been made with em 6.3 on the
+  command line): record the exact command line of each texture next to it.
+- `film.register` copies the BUILDERS dict: a module reload after register is silently ignored (old builder runs).
+- Submitting shots in a loop that skips failures breaks queue order: stop the loop on the first failure.
