@@ -38,6 +38,7 @@ Teaching rules:
 - One new idea per scene. If a scene needs two sentences of narration to justify it, split it.
 - Show the thing, then name it. A `flow` that builds step by step teaches more than a finished diagram.
 - Concrete before abstract: a real example, a real number, real code that runs.
+- For a broad audience, write the script against `${CLAUDE_SKILL_DIR}/../video/references/popular-education.md`.
 - Reuse the same word for the same thing in every scene.
 - Length: 45 to 90 s for one concept. Longer topics become a series, one concept each.
 
