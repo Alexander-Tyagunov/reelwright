@@ -50,7 +50,8 @@ Length        seconds (30 to 90 is the range this pipeline was built on; an iden
 Formats       16:9 1920x1080; add 9:16 1080x1920 or 1:1 1080x1080 only if asked or the profile lists it
 Frame rate    24 unless the film will be cut into other footage (an ident, an insert): then that footage's rate,
               which must be a multiple of the pose rate (12 poses a second) or the poses are held unevenly
-Sound         generated bed and cues (default), silent, or the owner's own track
+Sound         generated bed and cues (default), silent, the owner's own track, or an ElevenLabs narrator and
+              music bed (`video/references/voice-and-music.md`; narrator from the profile's Voice section)
 Direction     the owner's words about look, tone or references, quoted; "none given" if none
 Series        new world, or the next film in an existing one (name the ledger entry)
 Profile       what was taken from studio/PROFILE.md, one line per item

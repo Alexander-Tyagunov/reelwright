@@ -43,7 +43,8 @@ Teaching rules:
 
 Narration and captions are optional. Without a voice track the on-screen text carries everything, so give each
 block its full reading time. With a voice track from the user, put the transcript lines in `captions` in the
-spec with their times, keep on-screen text to key terms, and add the audio at export (`--audio`).
+spec with their times, keep on-screen text to key terms, and add the audio at export (`--audio`). For a
+generated voice or music bed, follow `${CLAUDE_SKILL_DIR}/../video/references/voice-and-music.md`.
 
 When a concept needs a picture no scene can draw (a mechanism, a spatial process, an animation of the thing
 itself), that one scene is a job for `reel-auteur`; see `${CLAUDE_SKILL_DIR}/../video/references/brief-template.md`.

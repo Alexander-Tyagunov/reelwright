@@ -317,3 +317,19 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 - **Bridge transfer rewrites MP4 chunks** (film 2): a chunk that starts with an MP4 header grows by 5,875 bytes in
   device_commit_files. Transfer media gzipped and verify md5 after joining.
 - **Text overlays have no colour or size option** (film 2): a payoff word ("ALLOWED") can only be a small chip.
+
+## Sound and voice
+
+### The music restarted in the middle of a Short
+
+Seen on the SupportGuard Short (2026-11-29): the owner heard the music stop and start again at about 43 s. The
+film was assembled from two parts, and each part had its own generated bed, so the bed restarted at the join.
+Fix: a film gets one continuous bed for its full length, made once over the assembled timeline. A composed bed
+is generated at the exact film length (`video/references/voice-and-music.md`, rule 13). Never join beds without
+a crossfade at a scene break.
+
+### The scratch narration sounded robotic
+
+The first cut of the SupportGuard main video used the system `say` voice as a stand-in, and the owner rejected
+the whole video partly for it. A stand-in voice is never shown to the owner as a cut; show the picture silent
+with captions, or use the chosen narrator (`voice-and-music.md`).

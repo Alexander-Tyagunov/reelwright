@@ -49,6 +49,7 @@ done; a failed render, a QA failure or a missing font is ordinary work, not a re
 6. **Render.** `reel render film.json`. Scenes that did not change are reused, so later renders are fast. For sound,
    set `meta.sound` and choose the palette that fits the tone (`calm`, `bright`, `tense`, `minimal`, `epic`,
    `storybook`). It is generated sound design, not composed music: say so, and list the palette (`film-spec.md`, "sound").
+   For a narrator voice or a composed music bed, follow `${CLAUDE_SKILL_DIR}/references/voice-and-music.md`.
 7. **Measure.** `reel qa film.json`. Every gate must pass: determinism, layout, reading holds, pacing, file
    properties, motion. Fix what it reports with a scoped edit, re-render, re-run. Details: `${CLAUDE_SKILL_DIR}/references/qa-gates.md`.
 8. **Deliver.** `reel export film.json --preset <x|linkedin|youtube|slack|web|gif|webm> --poster auto`. Report the file
