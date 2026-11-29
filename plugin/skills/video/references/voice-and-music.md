@@ -42,16 +42,24 @@ through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the we
    speed setting: pace with punctuation, `[slowly]` and `[pause]`. Speed (0.7 to 1.2) exists on the older models.
 10. **Takes.** Make two or three takes of each chunk and keep the best. Two free regenerations are allowed when
     the text and settings are identical. Listen for wrong words, spoken tags, wrong stress on names, and pace
-    changes. A tag that the voice speaks aloud is a defect: remove it or rephrase.
+    changes. A tag that the voice speaks aloud is a defect: remove it or rephrase. Measure the
+    loudness of every chosen take: one more than 4 LU below the median of its speaker is probably a whisper.
+    `[softly]` turned a whole line into a whisper on a library voice under v4; use punctuation for a gentle line.
 11. **Pronunciation.** For a word the voice says wrong, first respell it. If that fails, write the IPA inside
     slashes in the text, with stress marks, for example `"/ˈlɔːrə/"`. Test it with the chosen voice. Wrap only
     the words that need it.
-12. **Audio format.** Download MP3 44.1 kHz 192 kbps (Creator plan and up) or WAV/PCM 44.1 kHz (Pro plan, API
+12. **Mix.** The music bed sits about 20 dB under the voices and ducks further while anyone speaks. The owner
+    found a bed at 0.35 of full level too loud under dialogue and asked for half of that.
+12b. **Audio format.** Download MP3 44.1 kHz 192 kbps (Creator plan and up) or WAV/PCM 44.1 kHz (Pro plan, API
     only). Loudness-normalize the final mix in the edit (YouTube target about -14 LUFS integrated, narration
     peaks below -1 dBTP).
-13. **Music is one continuous bed.** Make the bed in one generation of the exact film length (`duration_seconds`,
-    3 to 600 through the MCP; the docs page says 5 min for the API). Never loop or restart a short track under a longer film: the restart is audible. Set
-    `instrumental: true` and say "instrumental only". Over 10 minutes, one track per act, crossfaded at an act break.
+13. **Music never audibly restarts.** Either make the bed in one generation at the exact film length, or build
+    it from three generated parts: a 5 to 10 second intro, a body of about 60 seconds written as a seamless loop
+    (same key, tempo and density at both ends, no ending), and a 5 second outro. Repeat the body to length with
+    a 2 to 4 second equal-power crossfade at each join, placed where the picture or the dialogue rests, then the
+    outro. Check every join by ear and with a loudness plot; a step at a join is a defect. Ask for "instrumental
+    only". The music source is the owner's choice: Google Lyria through the Gemini API is far cheaper per track
+    than ElevenLabs Music, so keep ElevenLabs credits for voices when Lyria is set up.
 14. **Music prompts answer five questions:** genre, mood, instruments, tempo (BPM) and production era. Add the
     key if a second track must match. Narrate the arrangement in order ("start with just…, then bring in…") and
     say what is banned ("no drums", "no melody"). A bed under a voice needs space: "sparse, low in the mid
