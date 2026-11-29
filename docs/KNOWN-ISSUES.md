@@ -313,3 +313,7 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 
 - **Layout gate misses a label over its own subject** (film 2, sample A1): a label placed on the tracked note
   passed `reel qa` layout. Add a check that a label's box does not intersect its track's projected bounds.
+
+- **Bridge transfer rewrites MP4 chunks** (film 2): a chunk that starts with an MP4 header grows by 5,875 bytes in
+  device_commit_files. Transfer media gzipped and verify md5 after joining.
+- **Text overlays have no colour or size option** (film 2): a payoff word ("ALLOWED") can only be a small chip.

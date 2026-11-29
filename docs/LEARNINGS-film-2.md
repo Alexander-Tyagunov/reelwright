@@ -131,3 +131,10 @@ channel style, so the look was reused, not pitched.
 - I-fix + sequence D (Opus, 35 tool calls): 158,080 tokens. Blender building done at ~1.539M (hard cap 1.6M).
   Remaining: render time only (free), one lean Sonnet assembly of the two 9:16 parts. 16:9 clips handed to the
   Mac-side session (plates are already on its disk: no transfer, no tokens here).
+- Assembly (Sonnet builder, 25 tool calls): 117,528 tokens. Film total ~1.656M: OVER the 1.6M hard cap by ~56k
+  (the builder's run, after all Blender work was done). Coordinator fixes after it used engine commands only.
+- Transfer defect: device_commit_files alters a file chunk that starts with an MP4 header (+5,875 bytes, same for
+  every file), so split MP4s re-join with a different md5. Fix: gzip before split, gunzip after join on the device;
+  md5 then matches. Always verify transfers by md5, not by duration.
+- Engine: label `offset` is capped at 60 (a 64 made film.json invalid); texts cannot take a custom colour/size, so
+  a big green "ALLOWED" needs an engine option.
