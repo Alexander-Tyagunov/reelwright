@@ -114,3 +114,8 @@ channel style, so the look was reused, not pitched.
 - A "mystery dark shape" on a card was the hanging stamp block's shadow from the character's own light: ray-cast from the lens around the region first, then check shadow casters between the lights and the card.
 - A stamp baked under the writing reads as composited: lay the stamp over the ink with a multiply-darkened red, solid core, pooled edges, broken border.
 - Reloading a sequence module resets its BUILDERS; the submodules that add to it must be reloaded after it.
+- Light-pass fix (Opus, 32 tool calls): 146,485 tokens. Running total ~1.381M.
+- Coordinator approved the look from one 3-pose strip (series-consistent: dusk sky board, guard glow, pencil cue)
+  and caught a defect three agents missed: the barred capital I of hand_lettering reads as "Z" at strip scale
+  ("Zgnore"). Checks at 100% crop miss glyph confusions that a phone-size view shows: check lettering at the
+  delivery size too. Fix + sequence D (F3) given to one agent to save a cold start (~30k).
