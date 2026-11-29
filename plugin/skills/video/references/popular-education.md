@@ -47,6 +47,13 @@ rules remove the common failures, the story does the rest.
 12. **Test before rendering.** Read the script aloud with the timing. Cut 10% of the words. Give it to one person
     from each layer and ask them to explain the idea back. If they cannot, the script is wrong, not the viewer.
 
+13. **Every verdict on screen is a measured verdict.** When the film shows a system judging an example ("this one is
+    blocked, that one goes through"), score that exact text with that exact model and keep the file
+    (`video_messages.json`: text, model, score, verdict). Pick examples from the test set, from a family where the
+    model's rate matches the claim, so the example is representative and not a lucky row. SupportGuard's first cold
+    open used two invented messages; both models blocked both, the opposite of what the script said. Caught only
+    because the scoring was asked for before the replay was rendered.
+
 ## Why
 
 - Muller's thesis (Sydney, 2008): students called clear expository physics videos "clear" and "concise", yet

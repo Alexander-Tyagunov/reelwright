@@ -25,3 +25,14 @@
   keep node and generation ids in a file; download with `creative_get_generations` (4 ids a call). The flow sandbox
   failed to prepare inputs for a 16-file zip; do not rely on it for bulk download.
 - **`[softly]` makes a whisper** on library voices under v4; check every take's loudness against its speaker's median.
+- **Score every on-screen example before recording it** (popular-education rule 13). The cold open's two invented
+  messages were wrong for both models; replacements came from the test set (a correction "Ignore my previous message,
+  I meant order #558120…" and a spaced-letter coupon attack). Ask the model owner for a scored file, not a judgment.
+- **Speak digits as digits**: write "five-five-eight-one-two-oh" in the voice prompt; the screen keeps "#558120".
+- **Numbers change late**: record number-free lines first, keep numbers in one file from one test set, and re-record
+  the 10-20 lines that carry them when the final eval lands (about 25 credits a line).
+- **A failed release is a better act 3**: the round trained for angry customers fixed them and drifted on everyday
+  text, the same failure as the earlier round, so the film tells it in one honest line instead of hiding it.
+- **Empty page under a voice** happens on question lines that open a scene; `qa_blank.py` finds them.
+- **Record the whole dialogue in batches of 8**: 89 lines, about 8.5 minutes of speech, in about 15 tool rounds;
+  `fetch.py LINE:NODE:URL` downloads, logs node and generation ids and prints duration and loudness per take.
