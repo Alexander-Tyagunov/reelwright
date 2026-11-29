@@ -17,11 +17,12 @@ through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the we
 3. **Choose the voice by ear, with the film's own words.** Preview candidates with one real paragraph of the
    script, not the library demo text. Pick two finalists of different gender (see "Male or female"), make the
    same 30-second paragraph with both, and let the owner choose. Do not choose the voice without the owner.
-4. **Write for the ear, then normalize.** The script that goes to the voice contains no digits, symbols,
-   abbreviations, URLs or code. Write every number as words, in the form a person says it ("fourteen out of a
-   hundred", "three point six percent"). Write acronyms the way they are said ("LoRA" as "Laura", "API" as
-   "A P I"). Keep two files: `narration.md` (what the viewer reads in captions) and `narration.tts.md` (what the
-   voice reads).
+4. **Write for the ear.** On Eleven v4 and v3, numbers, prices and dates go in their normal written form
+   ("14 out of 100", "3.6%"): the model reads them well, and the ElevenLabs model guide asks for it. Spell out
+   only what is not normal prose: URLs, code, file names and unusual symbols. Acronyms that are said as a word
+   get the IPA for it in slashes the first time it fails ("LoRA" as `/ˈlɔːrə/`). On Multilingual v2, Flash and
+   Turbo, write every number as words. Keep two files: `narration.md` (what the viewer reads in captions) and
+   `narration.tts.md` (what the voice reads).
 5. **No SSML breaks.** v4 and v3 ignore `<break>`. Make pauses with a new paragraph, an ellipsis (…), a dash, or
    a `[short pause]` / `[long pause]` tag. For a pause longer than one second, cut the audio into scene chunks
    and put silence between them in the edit.
@@ -36,9 +37,9 @@ through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the we
    API, send `previous_text` and `next_text` (or up to three `previous_request_ids`) so the prosody joins across
    chunks; keep the same voice, model, settings and `seed` for the whole film. In the web app, generate scene by
    scene in one Studio project so the context carries.
-9. **Settings.** Start at Stability "Natural" (the 50% mark), Similarity 75%, Speed 1.0. Move to "Creative" only
-   for a scene that needs more emotion, and to "Robust" when takes vary too much. Speed stays in 0.95 to 1.05 for
-   narration; the allowed range is 0.7 to 1.2 and the ends lose quality.
+9. **Settings.** Leave voice settings at their defaults for a new voiceover (stability 0.5). Raise stability
+   toward 0.7 only when takes vary too much; lower similarity only when a take sounds strained. v4 and v3 have no
+   speed setting: pace with punctuation, `[slowly]` and `[pause]`. Speed (0.7 to 1.2) exists on the older models.
 10. **Takes.** Make two or three takes of each chunk and keep the best. Two free regenerations are allowed when
     the text and settings are identical. Listen for wrong words, spoken tags, wrong stress on names, and pace
     changes. A tag that the voice speaks aloud is a defect: remove it or rephrase.
@@ -48,9 +49,9 @@ through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the we
 12. **Audio format.** Download MP3 44.1 kHz 192 kbps (Creator plan and up) or WAV/PCM 44.1 kHz (Pro plan, API
     only). Loudness-normalize the final mix in the edit (YouTube target about -14 LUFS integrated, narration
     peaks below -1 dBTP).
-13. **Music is one continuous bed.** Make the bed in one generation of the exact film length (3 s to 5 min per
-    track). Never loop or restart a short track under a longer film: the restart is audible. Ask for
-    "instrumental only". For a film over 5 minutes, make one track per act and crossfade at an act break.
+13. **Music is one continuous bed.** Make the bed in one generation of the exact film length (`duration_seconds`,
+    3 to 600 through the MCP; the docs page says 5 min for the API). Never loop or restart a short track under a longer film: the restart is audible. Set
+    `instrumental: true` and say "instrumental only". Over 10 minutes, one track per act, crossfaded at an act break.
 14. **Music prompts answer five questions:** genre, mood, instruments, tempo (BPM) and production era. Add the
     key if a second track must match. Narrate the arrangement in order ("start with just…, then bring in…") and
     say what is banned ("no drums", "no melody"). A bed under a voice needs space: "sparse, low in the mid
@@ -61,6 +62,25 @@ through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the we
     music. The Creator plan's music rights cover online commercial use, including monetized YouTube, but not
     film, TV, radio or studio games, and it is for individual use. No attribution is needed. Follow the
     platform's AI-content disclosure and labelling rules when you publish.
+
+## Two voices in conversation
+
+A dialogue explainer uses two voices: a guide who knows the subject and a curious partner who stands in for the
+viewer. It teaches better than a monologue when the partner's questions are the ones a viewer would ask.
+
+- **Roles.** The guide explains; the partner asks, guesses, sometimes guesses wrong, and is corrected kindly.
+  Near the end the partner explains the idea back in their own words, and the guide only confirms. That
+  teach-back is the proof of understanding the film promises.
+- **Lines.** One or two sentences per line. The guide speaks for 25 seconds at most before the partner reacts.
+  Every partner line earns its place: a question, a wrong guess, an "oh, so it's like…", or a joke that carries
+  the idea. No filler agreement ("Right." "Exactly.") on its own line.
+- **Contrast.** The two voices differ clearly in gender, pitch or texture, so a listener never has to guess who
+  speaks. Captions use one colour per speaker.
+- **Generation.** One speech request per line, each with its own voice (the MCP speech tool takes one voice).
+  Tags that help the hand-over: `[jumping in]`, `[interrupting]`, `[overlapping]`, `[curious]`, `[amused]`.
+  Lay the lines out in the edit with gaps of 0.15 to 0.4 seconds, a little overlap for an interruption, and a
+  longer gap only where a picture needs time.
+- **Numbers and claims** come only from the film's measured results; the dialogue does not round them up.
 
 ## Male or female
 

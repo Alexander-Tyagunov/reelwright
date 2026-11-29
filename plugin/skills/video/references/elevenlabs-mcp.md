@@ -14,7 +14,8 @@ user's ElevenLabs account, needs their OAuth sign-in, and spends their credits, 
 | ElevenLabs | `https://api.elevenlabs.io/v1/mcp` | Creative tools plus voice-agent management, including deletes. Not needed for films. |
 | Local `elevenlabs-mcp` (uvx, API key) | none | Deprecated and archived. Do not use it. |
 
-Connect one of them only. With two, the assistant sees two copies of each creative tool and can pick the wrong
+Connect one of them only. `/v1/mcp` works for films too (it holds every creative tool), but restrict its
+`agents_*` write and delete tools in the connector's Permissions. With two, the assistant sees two copies of each creative tool and can pick the wrong
 one. Workspaces in an isolated region use `api.eu.residency`, `api.in.residency` or `api.sg.residency` in place
 of `api` and need that region's own account.
 
@@ -49,6 +50,20 @@ of `api` and need that region's own account.
   `creative_add_brand_kit_item`, `creative_update_brand_kit_item`, `creative_delete_brand_kit_item`.
 - Models: `creative_get_flow_node_types`, `creative_get_model_guide`, `creative_get_model_schema`.
 
+## What the tools accept (measured 2026-11-29)
+
+- `creative_generate_speech`: `prompt` (the words, with audio tags), `model_id` (`eleven_v4`, `eleven_v3`,
+  `eleven_multilingual_v2`, `eleven_flash_v2_5`, `eleven_turbo_v2_5`), `voice_id`, `flow_id`,
+  `generations_count` (1 to 4, default 2) and `estimate_only`. There is no seed, no previous or next text and no
+  speed. Voice settings for `eleven_v4` are only stability (default 0.5) and similarity, set afterwards with
+  `creative_update_node`.
+- Cost: one credit per character per take on `eleven_v4`. A 50-character line with two takes costs 100 credits.
+  `estimate_only` prices a run without charging.
+- Music (`node_type` `music`, `eleven_music_v2_5`): `duration_seconds` 3 to 600, `instrumental` true or false,
+  `lyrics_type` auto, custom or instrumental, `lyrics`, and an `audio` reference port.
+- `creative_get_generations` returns a signed `full_res_url` (MP3) for each finished take and spends nothing.
+- `account_get_usage` gives the plan, credits used and the reset date. Check it before a full pass.
+
 ## Rules
 
 1. **Look before you assume.** At the start of a film, if the `creative_*` tools are present, call
@@ -70,8 +85,10 @@ of `api` and need that region's own account.
    `<scene>-take<n>.mp3`, and log the generation ID. For an expired link, ask for the generation again with
    `creative_get_generations`; do not regenerate.
 7. **The session must be able to reach the link.** A cloud session's network allowlist usually blocks
-   `elevenlabsusercontent.com`; the download fails with a proxy refusal. Ask the user to allow that domain (Claude
-   settings > Capabilities, or their admin), or have them download from the Flow in the app into a connected
+   `elevenlabsusercontent.com`; the download fails with a proxy refusal (HTTP 403 after CONNECT). Ask the user
+   to allow the bare domain `elevenlabsusercontent.com` as well as `*.elevenlabsusercontent.com` (the files are
+   on the bare domain, which a wildcard does not cover) in Claude settings > Capabilities, or their admin; the
+   change reaches a session when it starts, or have them download from the Flow in the app into a connected
    folder. Do not route around the allowlist.
 8. **Spend is the user's.** Generations use the connected workspace's credits, as in the app. Before a full
    narration pass, state the character count and the expected credits. On the Go, Starter and Creator plans
