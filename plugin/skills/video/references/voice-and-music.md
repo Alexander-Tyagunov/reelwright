@@ -3,7 +3,8 @@
 Read this before you write a narration script, choose a voice, or make a music bed for a film. The rules in
 "Rules" are hard rules. The other sections give the facts behind them. Facts were checked on 2026-11-29 against
 the ElevenLabs docs (Text to Speech best practices, Models, Music best practices, Music terms). Check the Models
-page again when you start a film: models and limits change.
+page again when you start a film: models and limits change. To generate from the session, connect ElevenLabs
+through MCP as `elevenlabs-mcp.md` says; otherwise the owner generates in the web app.
 
 ## Rules
 
