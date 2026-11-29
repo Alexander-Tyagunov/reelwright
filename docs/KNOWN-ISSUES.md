@@ -271,7 +271,34 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
   re-renders those poses before assembly. The check finds the symptom; it does not prevent the fault.
 - **Check:** `tests/unit/plate-brightness.test.ts` runs the check on frames of that shot.
 
+### A film's copy of the Blender library differs from the plugin's
+
+- **Symptom:** a film folder's `lib/reel_blender/` lacked a fix the plugin already had (the open-file check) and
+  carried a different `__version__`.
+- **Cause:** the copy is made by hand when a film starts and is not refreshed when the plugin changes.
+- **Fix:** sync the copy from the plugin, never the other way round:
+  `rsync -a --delete --exclude __pycache__ plugin/skills/video/blender/reel_blender/ <films>/lib/reel_blender/`.
+- **Check:** `diff -rq plugin/skills/video/blender/reel_blender <films>/lib/reel_blender -x __pycache__` prints
+  nothing. A `reel doctor` check is on the later list in `docs/LEARNINGS-film-2.md`.
+
+### A director's budget fitted the owner's cap only on paper
+
+- **Symptom:** the treatment's token budget summed to just under the owner's cap; the treatment step alone then
+  used four times its own line.
+- **Cause:** the director shrank each step below the measured figures in `film/pipeline.md` to fit the cap.
+- **Fix:** `reel-director` keeps the measured figures and states the overrun; the film skill adds up agent token
+  reports at each gate and stops for the owner when the spend plus the remaining steps passes the cap.
+- **Check:** a treatment whose steps fall below the measured ranges says why, or states the overrun.
+
 ## Packaging
+
+### `npm run check` fails with tsconfig option errors on a fresh clone
+
+- **Symptom:** `error TS6046: Argument for '--lib' option must be ...` and `Unknown compiler option
+  'erasableSyntaxOnly'`, on main as well as on a branch.
+- **Cause:** `node_modules` is missing, so `tsc` resolves to an older global TypeScript.
+- **Fix:** `npm ci` in the repository root (never in `plugin/`).
+- **Check:** `npm run check` passes all unit tests.
 
 ### The plugin does not install in the Claude app
 

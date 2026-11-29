@@ -169,4 +169,6 @@ Then offer two things: a ledger entry for this film (`studio` skill), and the pu
 
 Write the budget into the treatment and keep to it; the owner may cap it. The measured figures of the first film (93 s, 16
 shots) are in `film/pipeline.md`, "What each step costs". Generated images and footage cost money and are out of scope here.
-Report actual against budget at delivery.
+Report actual against budget at each gate, not only at delivery: agent runs report their token use when they
+finish, so add them up as you go. When the spend so far plus the measured cost of the remaining steps passes the
+owner's cap, stop and tell him before the next step; do not cut beats or shrink estimates to stay under it.

@@ -34,7 +34,10 @@ Write `treatment.md` with every section of the template.
 - Metaphor and cast: every mapping carries a fact and cannot contradict one. Original characters only; no
   existing mascot, logo or character.
 - Signature shot, described pose by pose, ready to be built as the sample.
-- Budget: tokens by step and render minutes, from the figures in `film/pipeline.md`.
+- Budget: tokens by step and render minutes, from the figures in `film/pipeline.md`. Count the steps already
+  spent (this treatment included) at what they cost. When the measured figures do not fit the owner's cap, keep
+  them and say by how much the plan exceeds it and which beats or reuse would bring it under. Shrinking an
+  estimate below the measured range to fit a cap hides the overrun until a gate fails.
 
 Reply with the path, the six pitch names in a line each, the pick and why in two sentences, the ledger
 comparison, the budget, and any open question with the assumption you made.

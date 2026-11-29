@@ -1,0 +1,58 @@
+# What the second Blender film taught (November 2026)
+
+Source notes for the next skills and references, written while the film is made. Token counts are the ones agents
+reported when they finished; the main session cannot read its own use, so its share is given as tool calls only.
+
+## The job
+
+A 78-second stop-motion Short, "What training an AI actually means", for a channel video about fine-tuning a
+prompt-injection guard. One Blender film with two cameras per shot: 9:16 for the Short and 16:9 shots reused inside
+a 14-minute screen-recorded main video. The second film of a series: the owner made the first film's world his
+channel style, so the look was reused, not pitched.
+
+## What the owner decided, in his words
+
+| Gate | His words | What changed |
+|---|---|---|
+| Treatment, first version | "The look is already decided: the lantern-world series ... Don't render style stills." | Seven pitches and three planned style stills were dropped; the treatment was rewritten inside the series |
+| Treatment | "The heap may show '≈280,000 examples · ≈43% attacks' ... drop 'OVERRIDE'." | A picture claim without a source got a sourced fact or was removed |
+| Treatment | "Keep the 1.2M cap; if a gate would exceed it, stop and ask me instead of cutting beats." | Budget overruns are a question for the owner, not a silent cut |
+| Timing | "trim about 10 words so training starts around 21 s; don't speed up the delivery." | Narration trimmed; the film went from 82 s to 78 s |
+| Frame rate | 12 poses a second; the whole video and its charts at 24 fps | No 2-3-2-3 pose holds in a 30 fps edit |
+
+## Process notes
+
+- A series film skips the pitch step. The pipeline still ran it, because the brief did not say "series" and
+  the profile's "Recurring motifs" line was not read as a decision. Cost: one discarded treatment (100k tokens).
+- The owner's beat table was written before the narration. At 2.3 spoken words a second the narration needed
+  8 s more than the table gave; the director re-timed the beats from the words. Time beats from the narration.
+- Every on-screen claim needs a fact: the director flagged three picture claims with no source ("piles of attacks",
+  "OVERRIDE", "thousands of examples"). Two got sources (the base model's card; the run summary), one was dropped.
+
+## Faults and gaps met
+
+- The film's copy of the Blender library (`films/lib/reel_blender/`) had drifted from the plugin: it lacked the
+  open-file check of 0.2.0 and carried a different version string. Synced from the plugin. KNOWN-ISSUES.
+- The director planned 80k tokens for its own treatment and 100k–180k per sequence, well below the measured
+  figures in `film/pipeline.md` (about 350k; 350k–420k), so the plan fitted the owner's cap on paper. The
+  treatment step alone used 331k. Fixed in `reel-director.md` and the film skill's Budget section.
+- `npm run check` without `node_modules` falls back to a global, older `tsc` and fails with option errors that
+  look like code faults. `npm ci` fixed it. KNOWN-ISSUES.
+
+## Token count at each gate
+
+| Gate | Tokens | Notes |
+|---|---|---|
+| Facts (brief.md, content.json, REVIEW.md) | main session; about 15 tool calls | |
+| Treatment, first version (seven pitches) | 100,139 (reel-director) | discarded: the look was a series decision |
+| Treatment, series version | 231,338 (reel-director) | |
+| **Total so far** | **331,477 measured, plus the main session** | owner's cap for the film: 1.2M |
+
+## Later (larger changes, not in this run)
+
+- A film module of one film cannot be reused by the next film of a series: `ct_film` reads its own plan and
+  project path at import. A series needs builders that take the plan and project as arguments.
+- A check that a film's copy of the Blender library equals the plugin's (version and file hashes), for example in
+  `reel doctor`, so a drifted copy is found before a render, not after.
+- The intake step could read the profile's "Recurring motifs" and ask once whether the film is a series entry,
+  before the director writes pitches.
