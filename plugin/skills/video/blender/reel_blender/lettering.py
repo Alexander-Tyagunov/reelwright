@@ -84,6 +84,29 @@ def _arrow(canvas, x, yb, em_px, r):
     return ln
 
 
+def _approx(canvas, x, yb, em_px, r):
+    """A drawn "\u2248" (two stacked wavy strokes, for faces without the glyph) at the height of the small letters, 0.8 em
+    wide. Returns its length."""
+    d, w, ln = ImageDraw.Draw(canvas), max(3, int(round(em_px * 0.068))), 0.8 * em_px
+    j = lambda a: r.uniform(-a, a) * em_px
+    for k, dy in enumerate((0.40, 0.20)):
+        y0 = yb - dy * em_px - 0.02 * em_px * k
+        pts = [(x + 0.04 * em_px + ln * t, y0 - 0.075 * em_px * math.sin(2 * math.pi * t) + j(0.006)) for t in (0.0, 0.17, 0.33, 0.5, 0.67, 0.83, 1.0)]
+        _stroke(d, pts, w)
+    return ln + 0.08 * em_px
+
+
+def _percent(canvas, x, yb, em_px, r):
+    """A drawn "%" (a slash and two small rings), for faces whose % reads as "/." Returns its length."""
+    d, w, ln = ImageDraw.Draw(canvas), max(3, int(round(em_px * 0.068))), 0.78 * em_px
+    j = lambda a: r.uniform(-a, a) * em_px
+    _stroke(d, [(x + 0.62 * ln + j(0.01), yb - 0.60 * em_px), (x + 0.38 * ln, yb - 0.30 * em_px), (x + 0.14 * ln + j(0.01), yb + 0.02 * em_px)], w)
+    for cx, cy in ((x + 0.14 * ln, yb - 0.50 * em_px), (x + 0.78 * ln, yb - 0.13 * em_px)):
+        rr = 0.15 * em_px
+        d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=255, width=max(2, w - 1))
+    return ln + 0.06 * em_px
+
+
 def _glyph(path, ch, em_px, slant, turn):
     """One letter on its own layer: (image, x of its origin, y of its baseline)."""
     f = ImageFont.truetype(path, max(8, int(round(em_px))))
@@ -122,7 +145,7 @@ def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, 
     Returns where it ends (mm from the left)."""
     em = em_mm * scale
     f0 = ImageFont.truetype(path, int(round(em)))
-    total = f0.getlength(text.replace(">", "nn"))
+    total = f0.getlength(text.replace(">", "nn").replace("\u2248", "nn").replace("%", "nn" if "%" in flags else "%"))
     x = left_mm * scale
     base = lambda px: ((face_h_mm - base_mm) * scale - rise_mm * scale * (px - left_mm * scale) / total
                        + sag_mm * scale * math.sin(2.3 * math.pi * (px - left_mm * scale) / total + 0.7))
@@ -131,6 +154,10 @@ def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, 
             x += f0.getlength(" ") * r.uniform(0.85, 1.2)
         elif ch == ">":
             x += _arrow(canvas, x + 0.05 * em, base(x), em, r) + 0.12 * em
+        elif ch == "%" and "%" in flags:
+            x += _percent(canvas, x, base(x), em, r) + 0.04 * em
+        elif ch == "\u2248":
+            x += _approx(canvas, x, base(x), em, r) + 0.06 * em
         else:
             size = em * r.uniform(0.965, 1.04)
             im, pad, gb = _glyph(path, ch, size, r.uniform(-0.045, 0.06), r.uniform(-1.6, 1.6))
@@ -151,10 +178,10 @@ def hand_lettering(out_png, font, size_mm, lines, px_per_mm=19.0, ink=(38, 33, 3
     """Write hand lettering as a transparent PNG covering a face of size_mm = (width, height) millimetres.
 
     font: path of a handwriting face (.ttf, .otf, .woff, .woff2). lines: [(text, em_mm, left_mm, baseline_mm, rise_mm,
-    sag_mm)]: the text (a ">" is drawn as an arrow, for faces without one), its em size, its left edge and baseline
+    sag_mm)]: the text (a ">" is drawn as an arrow and a "\u2248" as two wavy strokes, for faces without them), its em size, its left edge and baseline
     measured from the bottom left corner, how far the line climbs over its length and how far it sags in the middle.
     px_per_mm: texture resolution (19 gives 2048 px across 108 mm). ink: RGB. seed: fixes every irregularity.
-    proof: optional JPEG of the ink on a paper colour. flags: characters drawn with their marks added, "1" (a flag)
+    proof: optional JPEG of the ink on a paper colour. flags: characters drawn with their marks added, "%" (drawn whole), "1" (a flag)
     and "I" (two bars): in a face whose 1 and I are bare strokes they read as l; check digits at 100 %. Returns dict(size=(w, h) px, line_ends_mm,
     ink_box_mm [left, bottom, right, top], alpha_mean_in_ink)."""
     r, path = random.Random(seed), font_file(font)

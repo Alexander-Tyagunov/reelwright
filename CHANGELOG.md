@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `reel_blender.lettering.hand_lettering` draws a "≈" (two wavy strokes) for faces without the glyph, and a "%" whole when `"%"` is in `flags` (a handwriting face's % read as "/." at 100 %); older textures are unchanged.
+
 ## 0.2.0 (27 November 2026)
 
 - **Fixes from a cold-start test.** A fresh session that could read only the installed plugin made a 6-second film in two

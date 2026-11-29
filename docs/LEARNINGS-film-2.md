@@ -79,3 +79,10 @@ channel style, so the look was reused, not pitched.
 - Render: 17.2 s a pose at 9:16 final (M1 Pro), 108 poses ≈ 31 min.
 - Director (Opus), shot plan for A2–D4: 118,451 tokens measured, cap given 70k (overran by 70%). Running total
   ~718k. Caps in an agent's prompt are not enforced: give agents smaller scopes, not just lower numbers.
+
+## A2 and A3 (animator, measured by the session)
+- Cost: the second and third shots on A1's set were much cheaper than A1 (set, guard, note, stamp, rack reused); new work was the heap, tag, attack note, stub and underlines. About 60k tokens for both.
+- A handwriting face may lack glyphs ("≈") or draw them badly ("%" read as "/."): the library now draws both; look at the proof at 100 % before building.
+- A dark side of the set: from A2's camera (away from the clip lamp) the same look is much darker than A1's; the heap and tag read, but a bright accent there would need a new light (not added: look kept identical).
+- When two notes share a rack, the second must be lifted clear of the first's height on its way to the back slot; a straight slide goes through it.
+- Underlines on a card that is switched between faces must hang on a frame empty, not on a face (the face is scaled to 0 when it is not shown).
