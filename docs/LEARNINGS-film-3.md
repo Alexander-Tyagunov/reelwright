@@ -36,3 +36,11 @@
 - **Empty page under a voice** happens on question lines that open a scene; `qa_blank.py` finds them.
 - **Record the whole dialogue in batches of 8**: 89 lines, about 8.5 minutes of speech, in about 15 tool rounds;
   `fetch.py LINE:NODE:URL` downloads, logs node and generation ids and prints duration and loudness per take.
+- **Short captions are burned, not labels**: plate labels are body-size and wrap at 34 u, too small for a phone.
+  `video/captions/burn_captions.py IN CAPTIONS.json OUT` draws one caption at a time in the film's font on its tag
+  colour, top band at 11 %, x-height 3.6 % of the width (Kalam bold: em = 6.8 % of the width), at most two lines,
+  widest wrap that fits, 0.15 s fades. Set the film's generated bed off (`meta.sound.bed: false`) to keep its cues and
+  lay the chosen music under them, then master to -14 LUFS.
+- **Over-the-shoulder inserts as a plate**: substitute the OTS frames into the front plate's frame folder for the
+  writing beats and reuse the front plate's tracks.json (labels must not track points during the inserts).
+- `doodle/build_dialogue_example.py` is the SupportGuard assembler (takes + gaps + scenes + bed); copy and set paths.
