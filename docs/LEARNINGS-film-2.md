@@ -104,3 +104,6 @@ channel style, so the look was reused, not pitched.
 - A "card by replacement" rig is one root plus one set of replacement faces keyed by (colour, mark, scribble); a switched-off face's children (dot, marks) disappear with its scale, so no per-card object trees are needed. Hide the shared back leg for the poses with no card.
 - Reusing the previous shots' helpers (stub hop, stand, world point on a frame, door dark) made the builder one file; build ran clean on the first call. The three-pose check queued behind two long final renders (positions 3 of 3): put the check first or render one still live when the queue is busy.
 - A coordinator hold on the final render (look rejected) arrived after the build: keep "build and check" and "queue final" as separate steps so the hold costs nothing.
+- Shot B (Sonnet, F2 one-shot, 23 tool calls): 150,453 tokens. Tool-call caps hold better than token caps.
+  Running total ~1.235M; fix pass on the sample next. Plan to fit 1.6M: D by key reuse with result and end cards
+  as engine overlays, critic re-check on Sonnet, final assembly on Sonnet.
