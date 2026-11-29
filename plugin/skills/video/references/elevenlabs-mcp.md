@@ -58,6 +58,8 @@ of `api` and need that region's own account.
   speed. Voice settings for `eleven_v4` are only stability (default 0.5) and similarity, set afterwards with
   `creative_update_node`.
 - Cost: one credit per character per take on `eleven_v4`. A 50-character line with two takes costs 100 credits.
+  Music on `eleven_music_v2_5` costs about 30 credits a second (a 30-second bed: 900), so a 10-minute bed is
+  about 18,000.
   `estimate_only` prices a run without charging.
 - Music (`node_type` `music`, `eleven_music_v2_5`): `duration_seconds` 3 to 600, `instrumental` true or false,
   `lyrics_type` auto, custom or instrumental, `lyrics`, and an `audio` reference port.
