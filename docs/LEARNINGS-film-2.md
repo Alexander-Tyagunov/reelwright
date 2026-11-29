@@ -77,3 +77,5 @@ channel style, so the look was reused, not pitched.
   Applied fallback F1 (LoRA sequence C → chart). Lesson: the first shot carries all new-prop construction (guard,
   note, rack, book, door); later shots should cost less, so measure A2 before applying F2.
 - Render: 17.2 s a pose at 9:16 final (M1 Pro), 108 poses ≈ 31 min.
+- Director (Opus), shot plan for A2–D4: 118,451 tokens measured, cap given 70k (overran by 70%). Running total
+  ~718k. Caps in an agent's prompt are not enforced: give agents smaller scopes, not just lower numbers.
