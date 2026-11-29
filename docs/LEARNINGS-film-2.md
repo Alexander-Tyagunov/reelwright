@@ -68,3 +68,12 @@ channel style, so the look was reused, not pitched.
 - Waiting for the GPU (the LoRA run's "v3 done"): about 40 min of 170 s polls; the build, plan and handover were
   done before it, so no time was lost.
 - Tokens: about 200k for A1 (cap 300k), measured as an estimate from the session; 3 check jobs of 4 poses.
+
+## Gate: sample shot A1 (2026-11-29, coordinator's measured numbers)
+- Animator agent (Opus): 268,431 tokens measured by the harness, 97 tool calls, 63 min wall clock. Its own
+  estimate was ~200k: agents under-estimate by ~25%; budget from measured counts only.
+- Running total for the film: ~600k (331k treatment runs + 268k A1), coordinator session not included.
+- Re-projection from A1: remaining A2–A3, B, C, D ≈ 650k → over the 1.2M soft cap with coordination counted.
+  Applied fallback F1 (LoRA sequence C → chart). Lesson: the first shot carries all new-prop construction (guard,
+  note, rack, book, door); later shots should cost less, so measure A2 before applying F2.
+- Render: 17.2 s a pose at 9:16 final (M1 Pro), 108 poses ≈ 31 min.
