@@ -107,3 +107,10 @@ channel style, so the look was reused, not pitched.
 - Shot B (Sonnet, F2 one-shot, 23 tool calls): 150,453 tokens. Tool-call caps hold better than token caps.
   Running total ~1.235M; fix pass on the sample next. Plan to fit 1.6M: D by key reuse with result and end cards
   as engine overlays, critic re-check on Sonnet, final assembly on Sonnet.
+- A1 light pass (fix of the rejected sample, 31 tool calls): the queue's `resume=True` skips frames already on disk, so re-queuing a final over an old plate renders NOTHING new. Move the old frames aside first (or submit with resume=False). Worth a guard in `film.submit` (warn when the out_dir has frames).
+- `renderqueue.cancel` only cancels queued jobs; a running job needs its Blender child killed (the runner logs FAILED) and the state written by hand. The runner also leaves when the queue empties, and `submit` does not restart it: call `ensure_runner` after submitting.
+- Mean luma barely moves (83 -> 85) when the clip lamp and world are cut 45-55 %: the bright mat grid and the sky board carry the mean, so luma alone is a poor gate for "darker room"; measure regions (set surround, subject) instead.
+- A lantern "glows" only when the paper emits warm AND the light it casts lands somewhere: an emissive window plus a hidden soft spot (150 deg, blend 1) for the pool did it; raising the LED alone just burns the windows white (AgX desaturates them).
+- A "mystery dark shape" on a card was the hanging stamp block's shadow from the character's own light: ray-cast from the lens around the region first, then check shadow casters between the lights and the card.
+- A stamp baked under the writing reads as composited: lay the stamp over the ink with a multiply-darkened red, solid core, pooled edges, broken border.
+- Reloading a sequence module resets its BUILDERS; the submodules that add to it must be reloaded after it.
