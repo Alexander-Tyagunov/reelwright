@@ -56,3 +56,15 @@ channel style, so the look was reused, not pitched.
   `reel doctor`, so a drifted copy is found before a render, not after.
 - The intake step could read the profile's "Recurring motifs" and ask once whether the film is a series entry,
   before the director writes pitches.
+
+## Sample shot A1 (reel-animator, 2026-11-29)
+
+- A handwriting face drew 1 and capital I as bare strokes ("558121" read as "55812l"): `hand_lettering(flags="1I")`
+  now draws a 1's flag and an I's bars. Check digits at 100 % before building on a texture.
+- A 9:16 frame at 0.26 m is 116-130 mm wide at table-top scale: a 64 mm note, an 80 mm rack and a 36 mm guard do not
+  fit side by side. Put props that must stay clear beside the subject in depth (behind it), not in front: a rack in
+  front of the note hid two lines of text from a 7 cm high lens.
+- f/16 at 0.25 m gives about 30 mm of field: keep everything read within 30 mm of depth.
+- Waiting for the GPU (the LoRA run's "v3 done"): about 40 min of 170 s polls; the build, plan and handover were
+  done before it, so no time was lost.
+- Tokens: about 200k for A1 (cap 300k), measured as an estimate from the session; 3 check jobs of 4 poses.
