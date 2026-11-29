@@ -127,6 +127,20 @@ one that a tag asks for.
   cues ("instrumental only after 1:45") and composition plans control sections. An audio reference of about 30
   seconds of your own music sets the feel.
 
+## Music with Google Lyria
+
+- Endpoint: `POST https://generativelanguage.googleapis.com/v1beta/interactions` with header `x-goog-api-key`
+  and body `{"model": "lyria-3.5", "input": "<prompt>"}`. The audio comes back base64-encoded in the response
+  (MP3, 44.1 kHz stereo, by default). `lyria-3-clip-preview` makes fixed 30-second clips.
+- Length, tempo, key and "instrumental only, no vocals" go in the prompt; there are no parameters for them.
+  Asking for "about 2 minutes 15 seconds" gave 130 to 136 seconds.
+- Price: $0.08 a song on the paid API tier, no free tier. All output carries an inaudible SynthID watermark.
+  Prompts naming an artist or asking for copyrighted lyrics are blocked.
+- Setup: the session's network allowlist needs `generativelanguage.googleapis.com`. The owner keeps the key in a
+  git-ignored `.env` on their own computer; the session reads it there, never prints it, and calls the API from
+  that computer. Check that `.env` is ignored before reading it.
+- Generated tracks land in a git-ignored folder; never commit generated music.
+
 ## Example: one narration paragraph, ready for the voice
 
 ```
