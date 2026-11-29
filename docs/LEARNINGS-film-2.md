@@ -86,3 +86,9 @@ channel style, so the look was reused, not pitched.
 - A dark side of the set: from A2's camera (away from the clip lamp) the same look is much darker than A1's; the heap and tag read, but a bright accent there would need a new light (not added: look kept identical).
 - When two notes share a rack, the second must be lifted clear of the first's height on its way to the back slot; a straight slide goes through it.
 - Underlines on a card that is switched between faces must hang on a frame empty, not on a face (the face is scaled to 0 when it is not shown).
+- A2–A3 animator (Sonnet): 205,463 tokens measured; its own estimate was ~110k (Sonnet under-estimates ~2x).
+  Running total ~923k plus the sample builder. Projection with F1 only ≈ 1.6M → applied F2 (training = one
+  locked-off shot, cards by replacement, dial notches; same screen time) and F3 (ending reuses the hook's set and
+  moves). Sonnet is not cheaper per shot when it iterates more: count tool calls, not model price.
+- Bug: write_plan_p1p2.py appended the intensity curve on every re-run (an agent re-ran it to move a camera);
+  `reel plan` caught it (points must rise). Generators that rewrite a plan must be idempotent.
