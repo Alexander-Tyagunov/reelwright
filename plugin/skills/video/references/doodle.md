@@ -23,6 +23,16 @@ with fontTools + brotli). Fonts are not shipped in the plugin.
    characters a second), a contact sheet of all scenes; fix overlaps, text running out of boxes, labels on subjects.
 4. Record the dialogue; take each line's real duration plus the gap; render every scene with `render(draw, seconds, mp4)`.
 5. Staging truth applies here too (handmade.md, check 10): a character reading faces its page.
+6. Never an empty page under a voice. Every line has something on screen from its first second: the first line of a
+   scene draws the scene's subject (or its question) at once, not when a later line names it. Check with
+   `qa_blank.py VIDEO TIMING.json` (samples each spoken line every 0.5 s from 0.8 s in; flags a frame with under 0.4 %
+   ink). SupportGuard v1 had two 4-second empty pages, both on a question line that opens a scene.
+7. A message appears when it is read aloud, not before: a bubble whose text a voice reads gets the start of that
+   reading, so a second bubble does not steal the eye from the first while it is being read.
+8. Assembly (`build_main.py FIRST LAST OUT`): gaps 0.32 s between speakers, 0.18 s same speaker, 1.2 s at an act
+   break; 1.5 s of music alone before the first line, 2.5 s after the last; each take normalised to -19 LUFS; bed
+   21 dB under the speech; scenes cut 0.15 s before their first line; the bed built to the exact length
+   (audio/build_bed.py). Master to about -14 LUFS for YouTube at the end, not per part.
 
 ## Helpers
 `stroke`, `line`, `loop`, `box`, `arrow` (bent), `cross`, `tick`, `bubble` (chat bubble with tail), `stamp`, `text`,
