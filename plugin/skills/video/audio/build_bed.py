@@ -52,6 +52,8 @@ def outro_entry(x, start, earliest, latest, beat):
 def build(x, plan, total):
     """Return a bed of `total` seconds: intro, whole loops, then the track's own ending."""
     start, length, beat = plan["start"], plan["len"], plan["beat"]
+    if total < start + length + 12:  # too short for intro + loop + ending: the track's own opening, faded by the caller
+        return x[:int(total * SR)].copy(), [round(start, 2)]
     s = int(start * SR)
     e = align(x, s, int((start + length) * SR))
     body = x[s:e]
@@ -59,12 +61,14 @@ def build(x, plan, total):
     fade = int(XFADE * SR)
     out = x[:s].copy()
     out = np.concatenate([out, body])
-    while len(out) / SR + length + 20 < total:
+    # add whole loops until what is left fits inside the track's own ending (the outro is cut from it)
+    while total - len(out) / SR > tail_len - XFADE:
         out = np.concatenate([out[:-fade], equal_power(out[-fade:], body[:fade]), body[fade:]])
     remain = total - len(out) / SR
     entry = len(x) / SR - remain - XFADE
-    entry = outro_entry(x, start, max(start + length, entry - 4 * beat),
-                        min(len(x) / SR - 12, entry + 4 * beat), beat)
+    lo = max(start + length, entry - 4 * beat)
+    hi = max(lo + beat, min(len(x) / SR - 12, entry + 4 * beat))
+    entry = outro_entry(x, start, lo, hi, beat)
     o = align(x, s, int(entry * SR))
     ending = x[o:]
     out = np.concatenate([out[:-fade], equal_power(out[-fade:], ending[:fade]), ending[fade:]])
