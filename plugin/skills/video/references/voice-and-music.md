@@ -127,6 +127,32 @@ one that a tag asks for.
   cues ("instrumental only after 1:45") and composition plans control sections. An audio reference of about 30
   seconds of your own music sets the feel.
 
+## Choosing music for an explainer
+
+The evidence on music under instruction is mixed, so music in a teaching film earns its place by mood and
+pacing, and must cost the viewer nothing in understanding.
+
+1. **Instrumental only, always.** Music with lyrics measurably hurts memory and reading comprehension;
+   instrumental music showed no credible harm in the same study. Lyria and ElevenLabs both add vocals unless told
+   not to: say "instrumental only, no vocals, no choir, no humming", and check every take.
+2. **Positive and moderately energetic.** Major mode lifts mood, tempo sets arousal; moderate arousal and a
+   positive mood help thinking, very high or very low arousal hurts it. Default: major key, 90 to 110 BPM, steady,
+   no build-ups. Sad or tense colour only for a beat that needs it, never as the bed.
+3. **At least 20 dB under the voices while anyone speaks** (the WCAG level for background audio), ducked by a
+   sidechain on the dialogue. Rise to about 10 to 12 dB under in picture-only holds and act breaks. Measure the
+   voice-over-music ratio on the mix; a median under 20 dB while speaking is a defect.
+4. **Keep the speech band clear.** Lower-mid instruments (acoustic guitar, middle piano, tenor sax) mask a male
+   voice; upper ones (flute, solo violin, alto sax) mask a female voice. Prefer a low layer (bass, pad) and a high
+   layer (bells, plucks) with an empty middle, then cut about 4 dB around 2.2 kHz on the music. Prompts do not
+   reliably control register, so measure: the share of music energy in 300 to 3,400 Hz. Below about 20% is good;
+   two takes asked for an "empty middle" came back at 15% and 45%.
+5. **Quieter, or absent, under the hardest idea.** Music helped least and harmed most on an easier instructional
+   video in one study; it also lowers how demanding viewers think the content is. Drop the bed further, or out,
+   under the densest explanation beat (for example the LoRA beat) and bring it back at the next picture hold.
+6. **One palette per film, one motif per channel.** Professional explainers give each film its own score for
+   mood. Keep one instrument palette and key across a film's acts; vary only density. A short recurring motif (a
+   few notes on one instrument) at the open, act breaks and end becomes the channel's sound.
+
 ## Music with Google Lyria
 
 - Endpoint: `POST https://generativelanguage.googleapis.com/v1beta/interactions` with header `x-goog-api-key`
