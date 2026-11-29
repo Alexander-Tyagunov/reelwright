@@ -98,3 +98,9 @@ channel style, so the look was reused, not pitched.
 - Engine gap: `reel qa` layout passed a label that covers its tracked subject. A layout check for
   label-over-subject is missing (KNOWN-ISSUES).
 - Running total ~1.085M after the critic.
+
+## B (fallback F2: one locked-off shot for three)
+- Merging three planned shots into one is cheap when the plan is a script: replace the shot dicts, keep the totals, and generate cues and events from the same constants as the builder (here the montage's arrival poses). Run the plan script twice and compare checksums to prove idempotence.
+- A "card by replacement" rig is one root plus one set of replacement faces keyed by (colour, mark, scribble); a switched-off face's children (dot, marks) disappear with its scale, so no per-card object trees are needed. Hide the shared back leg for the poses with no card.
+- Reusing the previous shots' helpers (stub hop, stand, world point on a frame, door dark) made the builder one file; build ran clean on the first call. The three-pose check queued behind two long final renders (positions 3 of 3): put the check first or render one still live when the queue is busy.
+- A coordinator hold on the final render (look rejected) arrived after the build: keep "build and check" and "queue final" as separate steps so the hold costs nothing.
