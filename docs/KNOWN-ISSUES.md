@@ -310,3 +310,6 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 - **Cause:** chat copies only the skill's own folder into its sandbox.
 - **Fix:** the engine lives in `skills/video/`. The other skills refer to it as a sibling folder and, when it is
   not there, say to load the `video` skill and use the path it gives.
+
+- **Layout gate misses a label over its own subject** (film 2, sample A1): a label placed on the tracked note
+  passed `reel qa` layout. Add a check that a label's box does not intersect its track's projected bounds.

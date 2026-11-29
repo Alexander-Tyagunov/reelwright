@@ -92,3 +92,9 @@ channel style, so the look was reused, not pitched.
   moves). Sonnet is not cheaper per shot when it iterates more: count tool calls, not model price.
 - Bug: write_plan_p1p2.py appended the intensity curve on every re-run (an agent re-ran it to move a camera);
   `reel plan` caught it (points must rise). Generators that rewrite a plan must be idempotent.
+- Critic (Opus) on the sample: 81,716 tokens. REJECT, partly wrong: it judged "series consistency" against one
+  dark desk preview, but the series' opening world is a dusk sky board. Give the critic the matching shot of the
+  earlier film (same sequence or set), not any still. The coordinator checked with one 3-frame side-by-side.
+- Engine gap: `reel qa` layout passed a label that covers its tracked subject. A layout check for
+  label-over-subject is missing (KNOWN-ISSUES).
+- Running total ~1.085M after the critic.
