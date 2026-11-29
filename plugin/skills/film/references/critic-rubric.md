@@ -34,6 +34,8 @@ the dataset for the film's span, items shown, items missing, and why each missin
 7. Is there at least one thing in frame that shows how it was built?
 8. Can you see every face at the beat that is about faces?
 9. Do the bright things still have their colour, or have they gone white?
+10. Staging truth: does every prop face the character who uses it? A card read, a page written, a desk sat at,
+    turned to the lens instead of the character, is a finding ranked with the worst picture faults.
 Apply it to the overlay too: the same label box at the same place and time in every shot reads as a template.
 
 **Picture faults.** Frames whose brightness jumps (a light going out, a black foreground), labels over subjects
