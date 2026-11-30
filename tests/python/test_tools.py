@@ -107,6 +107,81 @@ class InkEngine(unittest.TestCase):
             self.assertTrue(all(np.isfinite(s.x).all() for s in d.strokes), f.__name__)
 
 
+class IconLibrary(unittest.TestCase):
+    """The recognizable-icon vocabulary (icons.py) and its lab (icon_lab.py)."""
+
+    def test_every_icon_builds_with_metadata(self):
+        from icons import ICONS
+        self.assertGreaterEqual(len(ICONS), 20)
+        for name, meta in ICONS.items():
+            d = meta["fn"]()
+            self.assertGreaterEqual(len(meta["parts"]), 2, name)            # at least two diagnostic parts
+            self.assertTrue(meta["view"], name)                             # a canonical view is named
+            self.assertGreaterEqual(meta["min_px"], 28, name)
+            self.assertTrue(all(np.isfinite(s.x).all() and np.isfinite(s.y).all() for s in d.strokes), name)
+
+    def test_icons_are_deterministic(self):
+        from icons import ICONS
+        from icon_lab import drawing_hash
+        for name, meta in ICONS.items():
+            self.assertEqual(drawing_hash(meta["fn"]()), drawing_hash(meta["fn"]()), name)
+
+    def test_line_ink_in_readable_band_at_min_size(self):
+        from icons import ICONS
+        from icon_lab import ink_coverage
+        for name, meta in ICONS.items():
+            c = ink_coverage(meta["fn"](), meta["min_px"])
+            self.assertGreater(c, 0.08, f"{name} is a ghost at {meta['min_px']} px ({c:.3f})")
+            self.assertLess(c, 0.40, f"{name} clots into a blob at {meta['min_px']} px ({c:.3f})")
+
+    def test_second_pen_pass_and_hatching_come_after_details(self):
+        import ink
+        d = ink.Drawing(1)
+        box = d.rrect(0, 0, 100, 100, 5)
+        d.hatch(box, gap=6)
+        d.path([10, 90], [50, 50])                                          # the detail that names it
+        fig, ax = plt.subplots()
+        strokes = d.place(0, 0, 1)
+        ink.animate(ax, strokes, 0, 1, 0.55)                                # outline + detail fit, not the rest
+        ys = [round(float(np.mean(ln.get_ydata())), 0) for ln in ax.lines]
+        plt.close(fig)
+        self.assertIn(50.0, ys)                                             # the detail is drawn by 55 %
+
+    def test_occlusion_hides_lines_behind(self):
+        import ink
+        from PIL import Image
+        back = ink.Drawing(2); back.outline(np.array([0., 100.]), np.array([50., 50.]))   # both pen passes
+        front = ink.Drawing(3)
+        sq = np.array([(30, 20), (70, 20), (70, 80), (30, 80), (30, 20)])
+        front.occlude(sq); front.poly(sq[:-1])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "o.png")
+            fig = plt.figure(figsize=(1, 1), dpi=100); ax = fig.add_axes((0, 0, 1, 1))
+            ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+            ink.animate(ax, back.place(0, 0, 1) + front.place(0, 0, 1), 0, 1, 2)
+            fig.savefig(out); plt.close(fig)
+            a = np.asarray(Image.open(out).convert("L"), float)
+        self.assertLess(a[45:56, 5:20].min(), 120)                          # line visible outside the square
+        self.assertGreater(a[45:56, 42:58].min(), 180)                      # and hidden inside it
+
+    def test_lab_ledger_passes_come_from_a_person(self):
+        import icon_lab
+        led = icon_lab.load()
+        for name, entries in led.items():
+            for e in entries:
+                if e["verdict"] == "pass":
+                    self.assertFalse(e.get("by", "").startswith("claude"), name)
+
+    def test_lab_writes_blind_sheets_and_key(self):
+        import icon_lab
+        with tempfile.TemporaryDirectory() as tmp:
+            items = icon_lab.sheets(tmp, seed=1)
+            for f in ("blind_film.png", "blind_min.png", "blind_early.png", "key.json"):
+                self.assertTrue(os.path.exists(os.path.join(tmp, f)), f)
+            key = json.load(open(os.path.join(tmp, "key.json")))
+            self.assertEqual(sorted(key.values()), sorted(n for _, n in items))
+
+
 class LoopedBed(unittest.TestCase):
     def test_bed_has_the_asked_length(self):
         import build_bed

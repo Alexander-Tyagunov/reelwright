@@ -12,6 +12,7 @@ Style (derived from four reference drawings, SupportGuard 2026-11-29):
 A Drawing is an ordered list of strokes in its own units (about 100 = the object's height); place() maps it onto the
 page. animate() reveals strokes in order along their length; the pencil tip sits at the head of the line.
 """
+import matplotlib.colors
 import numpy as np
 from matplotlib.path import Path
 
@@ -205,6 +206,23 @@ class Drawing:
                                        "#fbf6ea", "fill"))
         return self
 
+    def tint(self, poly, color, alpha=0.32):
+        """A translucent marker wash over a shape (a sketchnote highlight). Put it after the outline."""
+        p = np.asarray(poly, float)
+        self.strokes.append(Stroke(p[:, 0], p[:, 1], 0, color, "fill", alpha))
+        return self
+
+    def occlude(self, poly, tint=None, tint_alpha=0.32, paper="#f1e8d5"):
+        """Opaque fill so a shape in front hides the lines behind it (stacks, piles, overlaps). Call it before the
+        shape's outline. With tint, the fill is the paper already washed with that colour (washes sit under all
+        line work, so a separate wash would be hidden by this fill)."""
+        p = np.asarray(poly, float)
+        c = np.array(matplotlib.colors.to_rgb(paper))
+        if tint is not None:
+            c = (1 - tint_alpha) * c + tint_alpha * np.array(matplotlib.colors.to_rgb(tint))
+        self.strokes.append(Stroke(p[:, 0], p[:, 1], 0, matplotlib.colors.to_hex(c), "fill", 1.0))
+        return self
+
     def floor_shadow(self, cx, cy, rx, ry=3.0):
         el = self.ellipse(cx, cy, rx, ry, False, W_HATCH, kind="hatch")
         self.strokes.pop()  # keep only the hatching, not the ellipse line
@@ -233,6 +251,20 @@ def animate(ax, strokes, start, dur, t, end=None, fade=0.4, pencil=None):
     a = 1.0 if end is None else float(np.clip((end - t) / fade, 0, 1))
     if a <= 0:
         return None
+    # the pen's second pass round each contour comes after the details, so the parts that name the object
+    # appear right after the silhouette (icon lab finding: with both passes first, 40 % of the ink was bare boxes)
+    # An opaque fill (occlusion) starts a new layer: the reordering stays inside each layer, or a back
+    # shape's second pass would be drawn over the shape in front of it.
+    layers, cur = [], []
+    for s in strokes:
+        if s.kind == "fill" and s.alpha >= 0.9 and cur:
+            layers.append(cur)
+            cur = []
+        cur.append(s)
+    layers.append(cur)
+    strokes = [s for lay in layers for s in
+               [s for s in lay if s.kind not in ("outline2", "hatch")] + [s for s in lay if s.kind == "outline2"] +
+               [s for s in lay if s.kind == "hatch"]]
     w = np.array([s.length() * (0.35 if s.kind == "hatch" else 0.15 if s.kind == "fill" else 1.0) for s in strokes])
     total = w.sum() or 1.0
     done = t >= start + dur
@@ -243,7 +275,9 @@ def animate(ax, strokes, start, dur, t, end=None, fade=0.4, pencil=None):
             break
         if s.kind == "fill":
             if budget >= ws:
-                ax.fill(s.x, s.y, color=s.color, alpha=a * s.alpha, lw=0)
+                # washes (translucent) sit under all line work; solid fills (occlusion, pupils) keep drawing
+                # order, so a shape in front hides lines behind it (matplotlib otherwise draws every fill first)
+                ax.fill(s.x, s.y, color=s.color, alpha=a * s.alpha, lw=0, zorder=1.9 if s.alpha < 0.9 else 2)
             budget -= ws
             continue
         if budget >= ws:
