@@ -333,3 +333,10 @@ a crossfade at a scene break.
 The first cut of the SupportGuard main video used the system `say` voice as a stand-in, and the owner rejected
 the whole video partly for it. A stand-in voice is never shown to the owner as a cut; show the picture silent
 with captions, or use the chosen narrator (`voice-and-music.md`).
+
+## Runaway audio mix filled the disk (SupportGuard, 2026-11-29)
+An ffmpeg mix with `apad` and no output length ran for 2 minutes at 1,370x speed and wrote a 34.6 GB WAV (50 hours
+of padding) into the user's temp folder before it was killed. Rules: every mix that uses `apad`, `aloop` or `-stream_loop`
+gets an explicit `-t SECONDS` (or `whole_dur=`); write to the workspace, not the system temp; before a long export check
+free space (`df`) and stop under 3 GB. A file deleted through the Claude app's virtual machine stays allocated until
+the app quits if the VM still has it open (`sudo lsof +L1`).
