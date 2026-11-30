@@ -1,0 +1,158 @@
+"""Proofs for the Python tools shipped in the plugin. Run: python3 -m unittest discover -s tests/python -v
+Needs numpy, matplotlib, Pillow and ffmpeg. Each test builds its own synthetic input in a temp dir."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SK = os.path.join(ROOT, "plugin", "skills")
+for sub in ("ink-doodle", "video/audio", "video/doodle", "video/captions"):
+    sys.path.insert(0, os.path.join(SK, sub))
+os.environ.setdefault("REEL_DOODLE_FONTS", os.path.join(SK, "video", "doodle", "fonts"))
+
+import matplotlib  # noqa: E402
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.path import Path  # noqa: E402
+
+
+def ffprobe_duration(p):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+                                capture_output=True, text=True, check=True).stdout)
+
+
+class InkEngine(unittest.TestCase):
+    def setUp(self):
+        import ink
+        self.ink = ink
+
+    def test_hatching_stays_inside_its_shape(self):
+        d = self.ink.Drawing(1)
+        poly = np.array([(0, 0), (40, 0), (40, 30), (0, 30), (0, 0)], float)
+        d.hatch(poly, gap=3)
+        hs = [s for s in d.strokes if s.kind == "hatch"]
+        self.assertGreater(len(hs), 5)
+        inside = Path(poly).contains_points(np.vstack([np.column_stack([s.x, s.y]) for s in hs]), radius=0.5)
+        self.assertGreater(inside.mean(), 0.99)
+
+    def test_side_hatching_keeps_to_the_side(self):
+        d = self.ink.Drawing(2)
+        d.hatch(np.array([(0, 0), (100, 0), (100, 50), (0, 50)], float), side="right")
+        xs = np.concatenate([s.x for s in d.strokes])
+        self.assertGreater(xs.min(), 55)
+
+    def test_outline_is_drawn_twice_and_is_deterministic(self):
+        a, b = self.ink.Drawing(5), self.ink.Drawing(5)
+        a.rrect(0, 0, 20, 30, 4)
+        b.rrect(0, 0, 20, 30, 4)
+        self.assertEqual([s.kind for s in a.strokes], ["outline", "outline2"])
+        np.testing.assert_allclose(a.strokes[0].x, b.strokes[0].x)
+
+    def test_place_maps_units_to_pixels(self):
+        d = self.ink.Drawing(3)
+        d.path([0, 10], [0, 0], wob=0)
+        s = d.place(100, 200, 4.0)[0]
+        self.assertAlmostEqual(s.x[0], 100, delta=1e-6)
+        self.assertAlmostEqual(s.x[-1], 140, delta=1e-6)
+        self.assertAlmostEqual(s.y[0], 200, delta=1e-6)
+
+    def test_reveal_grows_with_time_and_pencil_follows(self):
+        import ink_objects as O
+        strokes = O.phone().place(500, 300, 3.0)
+        counts, heads = [], []
+        for t in (0.1, 0.5, 0.9, 1.5):
+            fig = plt.figure(figsize=(4, 3))
+            ax = fig.add_axes((0, 0, 1, 1))
+            heads.append(self.ink.animate(ax, strokes, 0.0, 1.0, t))
+            counts.append(sum(len(line.get_xdata()) for line in ax.lines))
+            plt.close(fig)
+        self.assertEqual(counts, sorted(counts))
+        self.assertIsNotNone(heads[1])
+        self.assertIsNone(heads[3])          # finished: no pencil
+
+    def test_every_library_object_builds(self):
+        import ink_objects as O
+        for f in (O.phone, O.robot, O.person, O.note, O.door):
+            d = f()
+            self.assertGreater(len(d.strokes), 5, f.__name__)
+
+
+class LoopedBed(unittest.TestCase):
+    def test_bed_has_the_asked_length(self):
+        import build_bed
+        sr = build_bed.SR
+        t = np.arange(int(40 * sr)) / sr
+        x = (0.2 * np.sin(2 * np.pi * 220 * t) * (1 + 0.3 * np.sin(2 * np.pi * 0.5 * t)))[:, None].repeat(2, 1)
+        plan = {"start": 5.0, "len": 10.0, "beat": 0.5}
+        for total in (8.0, 30.0, 70.0, 125.0):
+            out, _ = build_bed.build(x.astype(np.float32), plan, total)
+            got = len(out) / sr
+            self.assertGreaterEqual(got, total - 0.05, total)
+            self.assertLessEqual(got, total + 12.0, total)
+
+
+class EmptyPageCheck(unittest.TestCase):
+    def test_flags_a_voice_over_an_empty_page(self):
+        import qa_blank
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = os.path.join(tmp, "v.mp4")
+            # 3 s plain paper, then 3 s with dark scribbles
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0xf2e9d6:s=640x360:d=3",
+                            "-f", "lavfi", "-i", "color=c=0xf2e9d6:s=640x360:d=3",
+                            "-filter_complex", "[1:v]drawgrid=w=40:h=40:t=3:c=0x2f2a26[g];[0:v][g]concat=n=2:v=1[v]",
+                            "-map", "[v]", "-pix_fmt", "yuv420p", vid], check=True)
+            tim = os.path.join(tmp, "t.json")
+            json.dump([{"id": 1, "start": 0.0, "dur": 3.0}, {"id": 2, "start": 3.1, "dur": 2.8}], open(tim, "w"))
+            r = subprocess.run([sys.executable, qa_blank.__file__, vid, tim], capture_output=True, text=True)
+            self.assertIn("line  1", r.stdout)
+            self.assertNotIn("line  2", r.stdout)
+
+
+class Captions(unittest.TestCase):
+    def test_caption_is_burned_in_its_window_only(self):
+        import burn_captions
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dst = os.path.join(tmp, "s.mp4"), os.path.join(tmp, "d.mp4")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x334455:s=540x960:d=2",
+                            "-pix_fmt", "yuv420p", src], check=True)
+            spec = os.path.join(tmp, "c.json")
+            font = os.path.join(SK, "video", "doodle", "fonts", "kalam-700.ttf")
+            json.dump({"font": font, "captions": [{"from": 0.6, "to": 1.6, "text": "Every support message passes"}]},
+                      open(spec, "w"))
+            burn_captions.main(src, spec, dst)
+            self.assertAlmostEqual(ffprobe_duration(dst), 2.0, delta=0.1)
+
+            def band(t):
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", dst, "-frames:v", "1", "-vf",
+                                      "crop=540:200:0:100", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                                     capture_output=True).stdout
+                return np.frombuffer(raw, np.uint8).astype(float)
+            self.assertLess(np.abs(band(0.2) - band(0.2)).mean(), 1)
+            self.assertGreater(np.abs(band(1.1) - band(0.2)).mean(), 5)      # caption on
+            self.assertLess(np.abs(band(1.9) - band(0.2)).mean(), 2)         # caption gone
+
+    def test_three_line_caption_is_refused(self):
+        import burn_captions
+        font = os.path.join(SK, "video", "doodle", "fonts", "kalam-700.ttf")
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
+            burn_captions.caption_png("word " * 30, font, 540, os.path.join(tmp, "c.png"))
+
+
+class DoodleLantern(unittest.TestCase):
+    def test_lantern_still_has_ink(self):
+        import reel_doodle as D
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "l.png")
+            D.still(lambda c, t: c.lantern(960, 300, 400, 0.0), 3.0, out)
+            from PIL import Image
+            g = np.asarray(Image.open(out).convert("L"), float)
+            self.assertGreater((g < 90).mean(), 0.01)
+
+
+if __name__ == "__main__":
+    unittest.main()
