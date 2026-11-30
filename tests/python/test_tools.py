@@ -265,6 +265,62 @@ class DoodleLibrary(unittest.TestCase):
         self.assertGreater((a[1080 - 600:1080 - 100, 700:1220] < 90).mean(), 0.05)
 
 
+class Watercolour(unittest.TestCase):
+    """The watercolour pipeline: sheet cutter and stage (numpy, Pillow, ffmpeg only)."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, os.path.join(SK, "watercolour-explainer", "scripts"))
+        cls.tmp = tempfile.mkdtemp()
+        import cut_sheets
+        spec = {"sheets": {"test": {"names": [f"p{i}" for i in range(8)], "character": True, "main_only": ["p4"]}},
+                "singles": []}
+        sp = os.path.join(cls.tmp, "spec.json")
+        json.dump(spec, open(sp, "w"))
+        cls.src = os.path.join(SK, "watercolour-explainer", "references", "sample")
+        cls.out = os.path.join(cls.tmp, "assets")
+        cls.man = cut_sheets.main(sp, cls.src, cls.out)
+
+    def test_cutter_names_trims_and_records_foot_line(self):
+        self.assertEqual(len(self.man), 8)
+        from PIL import Image
+        for k, m in self.man.items():
+            im = Image.open(os.path.join(self.out, m["file"]))
+            self.assertEqual(im.size, (m["w"], m["h"]))
+            self.assertLess(m["w"], 384)                                   # trimmed, not the whole cell
+            self.assertEqual(m["foot"], 512 - 481)                         # the figure's feet at y = 480
+        self.assertGreater(self.man["test/p3"]["top"], self.man["test/p0"]["top"])   # per-cell offsets kept
+
+    def test_cutter_drops_specks_and_symbols(self):
+        from PIL import Image
+        for k in ("test/p0", "test/p4"):
+            m = self.man[k]
+            self.assertLess(m["w"], 120, k)                                # the speck at (20, 20) is gone
+        self.assertLess(self.man["test/p4"]["w"], 120)                     # main_only drops the "?"
+
+    def test_stage_reveals_letters_stamps_and_renders(self):
+        import wc_stage as W
+        W.use(self.out)
+        st = W.Stage("paper")
+        st.sprite("test/p0", 960, 1000, 600, 0.0, 1.0, poses=[(1.5, "test/p1")])
+        st.text("hello", 960, 100, 60, W.RED, 0.2)
+        st.stamp("BLOCKED", 960, 400, W.RED, 0.5)
+        import numpy as np
+        a0 = np.asarray(st.frame(0.0, 2))[..., 0].astype(float)
+        a1 = np.asarray(st.frame(0.45, 2))[..., 0].astype(float)
+        a2 = np.asarray(st.frame(2.0, 2))[..., 0].astype(float)
+        changed = lambda a, b: (abs(a - b) > 30).mean()
+        self.assertGreater(changed(a2, a0), changed(a1, a0))               # paints in over time
+        self.assertGreater(changed(a2, a0), 0.01)
+        out = os.path.join(self.tmp, "s.mp4")
+        st.render(1.0, out)
+        self.assertAlmostEqual(ffprobe_duration(out), 1.0, delta=0.1)
+
+    def test_prompt_reference_keeps_the_rules_that_worked(self):
+        p = open(os.path.join(SK, "watercolour-explainer", "references", "chatgpt_prompt_runs.md")).read()
+        for rule in ("NEW", "style reference", "4 columns x 2 rows", "No text", "transparent"):
+            self.assertIn(rule.lower(), p.lower(), rule)
+
 class LoopedBed(unittest.TestCase):
     def test_bed_has_the_asked_length(self):
         import build_bed
