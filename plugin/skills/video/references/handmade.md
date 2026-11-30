@@ -97,7 +97,10 @@ Seeds: every helper in `craft` takes a seed and returns the same numbers on ever
     faces the character; a page it writes on is the right way up for the writer; a desk slopes toward whoever sits
     at it; a tool is held from the side it would be held. When the audience must read what the character reads,
     move the camera (over the shoulder, or a cut to an insert from the character's side); never turn the prop to
-    the lens. From the front the audience may see only the backs of the papers: that is honest and enough, the
+    the lens. Filed or stored papers (a rack, a heap, a noticeboard) may face the lens: that is where a reader stands. So a
+    message can reveal its verdict naturally by being turned and filed after the character has judged it
+    (SupportGuard A/D restage: the note faces the guard while read and stamped, then turns as it is slid into the
+    rack, stamped face out). From the front the audience may see only the backs of the papers: that is honest and enough, the
     action (looking, writing, turning) tells the story. Props turned to the lens are the strongest tell of a
     staged, AI-made picture; the owner rejected exactly this (SupportGuard, shot S, 2026-11-29).
 
