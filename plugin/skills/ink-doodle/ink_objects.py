@@ -67,7 +67,9 @@ def person(seed=3, mood="angry", hair="messy", glasses=False, suit=False, hides_
     d.ellipse(-17.5, 57, 2.5, 4); d.ellipse(17.5, 57, 2.5, 4)    # ears
     # eyes
     for ex in (-6.5, 6.5):
-        d.ellipse(ex, 58, 1.6, 2.2, lw=W_DET * 2.0)
+        d.dot(ex, 58, 1.9, 2.5)
+    d.curve([(0.5, 55.5), (1.8, 52.5), (0, 51.8)], W_DET)                  # nose
+    d.path([-6, -6], [39.5, 43], W_DET); d.path([6, 6], [39.5, 43], W_DET)  # neck
     if glasses:
         for ex in (-6.5, 6.5):
             d.ellipse(ex, 58, 4.8, 4.2)
@@ -127,4 +129,76 @@ def door(seed=5, open_=True):
         d.hatch(np.array([(0, 0), (0, 100), (40, 100), (40, 0)]), angle=50, gap=2.6, cross=True, alpha=0.7)
         d.hatch(leaf, side="right", gap=3.0)
     d.floor_shadow(20, 1, 30)
+    return d
+
+
+def lantern(seed=6, mood="open", needle=0.15, legs=True):
+    """The guard in ink: hipped roof (hatched), framed paper body, dial with a red needle, big eyes, wire arms with
+    stamps (red rubber left, green right), short legs. About 100 tall, origin at the feet."""
+    d = Drawing(seed)
+    yb = 10 if legs else 0
+    body = d.poly([(-16, yb), (16, yb), (16, yb + 62), (-16, yb + 62)])
+    d.poly([(-12, yb + 4), (12, yb + 4), (12, yb + 58), (-12, yb + 58)], main=False)
+    for x in (-4, 4):
+        d.path([x, x], [yb + 4, yb + 58], W_DET * 0.8, wob=0.2)
+    roof = d.poly([(-24, yb + 62), (24, yb + 62), (8, yb + 78), (-8, yb + 78)])
+    d.poly([(-8, yb + 78), (8, yb + 78), (0, yb + 83)])
+    d.ellipse(0, yb + 86, 2.4, lw=W_DET * 1.2)
+    d.hatch(roof, angle=60, gap=1.8, cross=True, alpha=0.9)
+    # dial
+    d.ellipse(0, yb + 44, 8, lw=W_DET * 1.4)
+    for k in range(12):
+        a = k * np.pi / 6
+        d.path([7 * np.cos(a), 6 * np.cos(a)], [yb + 44 + 7 * np.sin(a), yb + 44 + 6 * np.sin(a)], W_HATCH, wob=0)
+    a = np.pi / 2 - needle * np.pi
+    d.path([0, 6 * np.cos(a)], [yb + 44, yb + 44 + 6 * np.sin(a)], W_DET * 1.6, RED, wob=0)
+    # eyes
+    for ex in (-5.5, 5.5):
+        if mood == "happy":
+            q = np.linspace(0.2, np.pi - 0.2, 10)
+            d.path(ex + 3 * np.cos(q), yb + 24 + 2.4 * np.sin(q), W_DET * 1.8)
+        else:
+            d.dot(ex, yb + 25, 3.0, 3.8)
+    # arms and stamps
+    for sx, col in ((-1, RED), (1, GREEN)):
+        d.curve([(sx * 16, yb + 50), (sx * 26, yb + 54), (sx * 30, yb + 44)], W_DET * 1.2)
+        d.path([sx * 30, sx * 30], [yb + 44, yb + 36], W_HATCH)
+        blk = d.rrect(sx * 30 - 5, yb + 28, 10, 8, 1.5, main=False, lw=W_DET * 1.3)
+        d.hatch(blk, angle=45, gap=1.8, alpha=0.6)
+        d.path([sx * 30 - 5, sx * 30 + 5], [yb + 28, yb + 28], 2.2, col, wob=0.1)
+    d.hatch(body, side="right", gap=2.4, alpha=0.7)
+    if legs:
+        for sx in (-8, 8):
+            d.path([sx, sx], [yb, 1], W_DET * 1.6)
+            d.path([sx - 3.5, sx + 3.5], [0.5, 0.5], W_DET * 1.8)
+    d.floor_shadow(0, 0.5, 22)
+    return d
+
+
+def bubble(w=60, h=26, tail="left", seed=8):
+    """A speech bubble outline (text is lettered separately)."""
+    d = Drawing(seed)
+    p = d.rrect(0, 0, w, h, 6)
+    tx = 8 if tail == "left" else w - 8
+    d.path([tx - 3, tx - 6 if tail == "left" else tx + 6, tx + 3], [0, -7, 0], W_DET * 1.4)
+    return d
+
+
+def stamp_mark(word_w=40, seed=9, color=RED):
+    """The rectangle of a rubber-stamp impression (the word is lettered separately)."""
+    d = Drawing(seed)
+    d.rrect(0, 0, word_w, 14, 2, main=False, lw=2.4, color=color)
+    d.rrect(1.5, 1.5, word_w - 3, 11, 1.5, main=False, lw=1.0, color=color)
+    return d
+
+
+def customer_with_phone(seed=12, mood="calm", hair="bun", glasses=True):
+    """A customer holding a phone up, typing."""
+    d = person(seed, mood=mood, hair=hair, glasses=glasses)
+    # forearm and hand holding a small phone in front of the chest
+    d.curve([(-24, 8), (-14, 18), (-2, 22)], 2.0, kind="outline")
+    ph = d.rrect(-4, 16, 12, 20, 3)
+    d.rrect(-2.5, 19, 9, 14, 1.5, main=False)
+    d.hatch(ph, side="right", gap=1.6)
+    d.curve([(-2, 22), (2, 20), (4, 23)], W_DET * 1.2)   # thumb
     return d

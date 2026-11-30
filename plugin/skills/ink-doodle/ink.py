@@ -195,6 +195,16 @@ class Drawing:
         ys = [y - i * s * 0.55 for i in range(2 * n + 1)]
         return self.path(xs, ys, lw, color, "mark", wob=0.2)
 
+    def dot(self, cx, cy, rx, ry=None, color="#2f2a26", highlight=True):
+        """A solid ink dot (pupil), with a paper-coloured highlight at upper right."""
+        ry = rx if ry is None else ry
+        a = np.linspace(0, 2 * np.pi, 24)
+        self.strokes.append(Stroke(cx + rx * np.cos(a), cy + ry * np.sin(a), 0, color, "fill"))
+        if highlight:
+            self.strokes.append(Stroke(cx + rx * 0.35 + rx * 0.3 * np.cos(a), cy + ry * 0.35 + ry * 0.28 * np.sin(a), 0,
+                                       "#fbf6ea", "fill"))
+        return self
+
     def floor_shadow(self, cx, cy, rx, ry=3.0):
         el = self.ellipse(cx, cy, rx, ry, False, W_HATCH, kind="hatch")
         self.strokes.pop()  # keep only the hatching, not the ellipse line
@@ -212,7 +222,7 @@ class Drawing:
 
 
 # ---------------------------------------------------------------- animation
-ORDER = {"outline": 0, "outline2": 0, "detail": 1, "mark": 2, "hatch": 3}
+ORDER = {"outline": 0, "outline2": 0, "detail": 1, "mark": 2, "hatch": 3, "fill": 1}
 
 
 def animate(ax, strokes, start, dur, t, end=None, fade=0.4, pencil=None):
@@ -223,13 +233,19 @@ def animate(ax, strokes, start, dur, t, end=None, fade=0.4, pencil=None):
     a = 1.0 if end is None else float(np.clip((end - t) / fade, 0, 1))
     if a <= 0:
         return None
-    w = np.array([s.length() * (0.35 if s.kind == "hatch" else 1.0) for s in strokes])
+    w = np.array([s.length() * (0.35 if s.kind == "hatch" else 0.15 if s.kind == "fill" else 1.0) for s in strokes])
     total = w.sum() or 1.0
-    budget = total * np.clip((t - start) / max(dur, 1e-6), 0, 1)
+    done = t >= start + dur
+    budget = total * 1.000001 + 1.0 if done else total * np.clip((t - start) / max(dur, 1e-6), 0, 1)
     head = None
     for s, ws in zip(strokes, w):
         if budget <= 0:
             break
+        if s.kind == "fill":
+            if budget >= ws:
+                ax.fill(s.x, s.y, color=s.color, alpha=a * s.alpha, lw=0)
+            budget -= ws
+            continue
         if budget >= ws:
             ax.plot(s.x, s.y, color=s.color, lw=s.lw, alpha=a * s.alpha, solid_capstyle="round",
                     solid_joinstyle="round")

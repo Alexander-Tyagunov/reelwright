@@ -75,11 +75,36 @@ class InkEngine(unittest.TestCase):
         self.assertIsNotNone(heads[1])
         self.assertIsNone(heads[3])          # finished: no pencil
 
+    def test_dots_fill_and_pencil_leaves_when_done(self):
+        d = self.ink.Drawing(4)
+        d.dot(0, 0, 3)
+        self.assertEqual([s.kind for s in d.strokes], ["fill", "fill"])
+        fig = plt.figure(figsize=(2, 2))
+        ax = fig.add_axes((0, 0, 1, 1))
+        self.assertIsNone(self.ink.animate(ax, d.place(50, 50, 4), 0.0, 1.0, 5.0))
+        self.assertEqual(len(ax.patches), 2)
+        plt.close(fig)
+
+    def test_page_draws_ink_text_and_arrows_in_time(self):
+        import ink_objects as O
+        from ink_scene import Page, still
+        p = Page().ink(O.lantern(), 300, 100, 3, 0.0, 1.0).text(300, 600, "the guard", 0.5).arrow(100, 100, 500, 100, 1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "p.png")
+            still(p, 0.05, out)
+            from PIL import Image
+            early = np.asarray(Image.open(out).convert("L"), float)
+            still(p, 3.0, out)
+            late = np.asarray(Image.open(out).convert("L"), float)
+            self.assertGreater((late < 90).mean(), (early < 90).mean())
+
     def test_every_library_object_builds(self):
         import ink_objects as O
-        for f in (O.phone, O.robot, O.person, O.note, O.door):
+        for f in (O.phone, O.robot, O.person, O.note, O.door, O.lantern, O.bubble, O.stamp_mark,
+                  O.customer_with_phone):
             d = f()
-            self.assertGreater(len(d.strokes), 5, f.__name__)
+            self.assertGreaterEqual(len(d.strokes), 3, f.__name__)        # at least a two-pass outline + one detail
+            self.assertTrue(all(np.isfinite(s.x).all() for s in d.strokes), f.__name__)
 
 
 class LoopedBed(unittest.TestCase):
