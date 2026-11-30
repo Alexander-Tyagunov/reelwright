@@ -103,7 +103,7 @@ class InkEngine(unittest.TestCase):
         for f in (O.phone, O.robot, O.person, O.note, O.door, O.lantern, O.bubble, O.stamp_mark,
                   O.customer_with_phone):
             d = f()
-            self.assertGreaterEqual(len(d.strokes), 3, f.__name__)        # at least a two-pass outline + one detail
+            self.assertGreaterEqual(len(d.strokes), 2, f.__name__)        # at least two strokes (a stamp is two frames)
             self.assertTrue(all(np.isfinite(s.x).all() for s in d.strokes), f.__name__)
 
 
