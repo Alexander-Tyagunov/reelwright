@@ -5,6 +5,10 @@ description: Draw pen-and-ink doodle explainers in code (no image generation): a
 
 # Ink doodle
 
+Status: engine proven by tests (`tests/python/test_tools.py`: hatching inside its shape, deterministic
+outlines, placement, reveal order, pencil, every object builds). Style: awaiting the owner's verdict on the
+SupportGuard cold-open pilot; until then treat the object library as experimental.
+
 Pen-and-ink drawings made in code, cheap enough to draw a whole film. Four generated reference drawings
 (`references/ref_*.jpg`, 760 credits once) set the style; everything after that is drawn by `ink.py`.
 
