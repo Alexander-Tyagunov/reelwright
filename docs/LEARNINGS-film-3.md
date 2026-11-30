@@ -48,3 +48,6 @@
   in over 0.35 s with the channel motif (kalimba B♭–E♭–G), then a 0.4 s dissolve into the film's first frame; no zoom.
   ffmpeg: give both inputs `settb=1/24,fps=24` before `xfade`, and `acrossfade` the motif into the film's audio; master
   the joined file to -14 LUFS. Shorts get a 1.5 s title card in the caption style instead.
+- **Performance research** is in video/references/youtube-performance.md. Applied to SupportGuard: the channel logo
+  moves from 0:00 to after the cold open (open on the action); the Short's title sits over the moving queue shot
+  instead of a still card; thumbnails get checked against the 3-word / face / lower-right rules.
