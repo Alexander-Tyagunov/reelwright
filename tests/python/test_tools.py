@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SK = os.path.join(ROOT, "plugin", "skills")
-for sub in ("ink-doodle", "video/audio", "video/doodle", "video/captions"):
+for sub in ("ink-doodle", "ink-doodle/library", "video/audio", "video/doodle", "video/captions"):
     sys.path.insert(0, os.path.join(SK, sub))
 os.environ.setdefault("REEL_DOODLE_FONTS", os.path.join(SK, "video", "doodle", "fonts"))
 
@@ -180,6 +180,76 @@ class IconLibrary(unittest.TestCase):
                 self.assertTrue(os.path.exists(os.path.join(tmp, f)), f)
             key = json.load(open(os.path.join(tmp, "key.json")))
             self.assertEqual(sorted(key.values()), sorted(n for _, n in items))
+
+
+class DoodleLibrary(unittest.TestCase):
+    """The pre-drawn library: cast (Open Peeps), hero icons, 5,525 Tabler icons in ink, one searchable catalogue."""
+
+    def test_catalogue_has_thousands_of_entries_with_metadata_and_licence(self):
+        rows = [json.loads(x) for x in open(os.path.join(SK, "ink-doodle", "library", "catalog.jsonl"))]
+        self.assertGreater(len(rows), 5000)
+        for r in rows:
+            for k in ("id", "kind", "name", "tags", "license"):
+                self.assertIn(k, r)
+        self.assertEqual(len({r["id"] for r in rows}), len(rows))                 # ids unique
+        import catalog
+        self.assertEqual(sum(1 for _ in catalog.entries()), len(rows))           # index is current
+
+    def test_search_finds_the_right_thing_first(self):
+        import catalog
+        for q, want in (("angry customer", "cast:customer_angry"), ("con man", "cast:con_man"),
+                        ("book", "icon:book"), ("server", "icon:server_rack"), ("receipt", "tabler:receipt"),
+                        ("coffee", "cast:customer_coffee"), ("door", "tabler:door")):
+            self.assertEqual(catalog.search(q)[0][0], want, q)
+
+    def test_every_tabler_icon_redraws_in_ink(self):
+        import tabler_ink
+        names = sorted(tabler_ink.lib())
+        self.assertGreater(len(names), 5000)
+        for n in names[::25]:                                                   # every 25th, about 220 icons
+            d = tabler_ink.icon(n)
+            self.assertTrue(d.strokes, n)
+            self.assertEqual(d.strokes[0].kind, "outline", n)                   # silhouette first, two passes
+            xs = np.concatenate([s.x for s in d.strokes]); ys = np.concatenate([s.y for s in d.strokes])
+            self.assertTrue(-55 < xs.min() and xs.max() < 55 and -5 < ys.min() and ys.max() < 105, n)
+
+    def test_every_cast_member_composes_and_heads_sit_on_bodies(self):
+        import cast
+        import peeps
+        for n in cast.CAST:
+            ch = cast.get(n)
+            self.assertGreater(len(ch), 3, n)
+            (x0, y0), (x1, y1) = peeps.bbox(ch)
+            self.assertLess((y1 - y0) / max(x1 - x0, 1), 2.5, n)                 # one figure, not parts apart
+        self.assertNotIn("Killer", {m["body"] for m in cast.CAST.values()})
+
+    def test_laptop_logo_removed(self):
+        import peeps
+        lid = next(s for s in peeps.data()["parts"]["body"]["Computer"]["shapes"] if s["role"] == "computerColor")
+        self.assertEqual(sum(1 for c in lid["c"] if c == 1), 1)                  # one MOVETO: the lid, no holes
+
+    def test_character_wipes_in_with_pencil_then_stays(self):
+        import cast
+        import peeps
+        fig, ax = plt.subplots()
+        ch = cast.get("customer")
+        mid = peeps.draw_character(ax, ch, 0, 0, 300, 0.0, 1.0, 0.5)
+        done = peeps.draw_character(ax, ch, 0, 0, 300, 0.0, 1.0, 2.0)
+        gone = peeps.draw_character(ax, ch, 0, 0, 300, 0.0, 1.0, 3.0, end=2.5)
+        plt.close(fig)
+        self.assertIsNotNone(mid)
+        self.assertTrue(0 < mid[1] < 300)                                         # pencil at the wipe line
+        self.assertIsNone(done)
+        self.assertIsNone(gone)
+
+    def test_page_draws_a_cast_member(self):
+        from ink_scene import Page, still
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "c.png")
+            still(Page().peep("con_man", 960, 100, 500, 0.0, 1.0, flip=True), 2.0, out)
+            a = np.asarray(Image.open(out).convert("L"), float)
+        self.assertGreater((a[1080 - 600:1080 - 100, 700:1220] < 90).mean(), 0.05)
 
 
 class LoopedBed(unittest.TestCase):

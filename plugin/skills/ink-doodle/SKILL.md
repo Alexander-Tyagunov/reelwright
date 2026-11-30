@@ -1,6 +1,6 @@
 ---
 name: ink-doodle
-description: Draw pen-and-ink doodle explainers in code (no image generation): a stroke engine plus an object library in one house style, revealed stroke by stroke with a pencil on the voice. Use for any doodle, whiteboard or sketchnote-style video, still or scene.
+description: Draw doodle and whiteboard explainers in code (no image generation) from a searchable library of about 5,700 pre-drawn entries (cast of characters, tested hero objects, 5,525 icons redrawn in ink), revealed with a pencil on the voice. Use for any doodle, whiteboard or sketchnote-style video, still or scene.
 ---
 
 # Ink doodle
@@ -8,7 +8,9 @@ description: Draw pen-and-ink doodle explainers in code (no image generation): a
 Status: engine proven by tests (`tests/python/test_tools.py`: hatching inside its shape, deterministic
 outlines, placement, reveal order, pencil, every object builds, every icon builds with its parts and view, line
 ink in band at minimum size, occlusion hides lines behind, details drawn before the second pass, blind sheets
-and key written, no self-awarded passes). Icons: awaiting the owner's blind check of `references/icon_lab/`. Style: awaiting the owner's verdict on the
+and key written, no self-awarded passes). Icons: awaiting the owner's blind check of `references/icon_lab/`. Library proven by 7 more tests
+(catalogue complete and current, search ranks the right entry first, every 25th Tabler icon redraws inside its box,
+cast composes, logo removed, wipe reveal, page draws a cast member). Style: awaiting the owner's verdict on the
 SupportGuard cold-open pilot; until then treat the object library as experimental.
 
 Pen-and-ink drawings made in code, cheap enough to draw a whole film. Four generated reference drawings
@@ -56,6 +58,31 @@ icon; misses go into `icons_ledger.json` with what was seen and what changed (th
 above come from). A pass is recorded only from a person who did not draw the icon (`verdict NAME pass WHO note`);
 the agent's own look is logged as findings, never as a pass. Verdicts are tied to a hash of the drawing, so an
 edited icon is unreviewed again (`icon_lab.py status`). Latest sheets: `references/icon_lab/`.
+
+## Doodle library (`library/`): look things up before drawing them
+Explainer studios work from a house library, not from a blank page: characters and props are drawn once, well,
+and reused. The library has three tiers, all searchable through one catalogue:
+
+| Tier | What | Use for |
+|---|---|---|
+| `cast:` | recurring characters, Open Peeps presets (`cast.py`): pose = what the hands do (laptop, coffee, paper, pointing, arms crossed, shrug), face = emotion | every person on screen |
+| `icon:` | hero objects drawn and blind-tested for this style (`icons.py`) | objects the story dwells on |
+| `tabler:` | 5,525 objects and symbols, Tabler Icons redrawn in ink (`tabler_ink.py`) | everything else |
+| `peeps:` | 138 Open Peeps parts (27 poses, 53 hair, 33 faces, beards, glasses) | composing a new cast member |
+
+- Find: `python3 library/catalog.py search "angry customer"`, or grep `library/catalog.jsonl` (one JSON line per
+  entry: id, kind, name, category, tags, licence). Hero icons and cast rank above generic icons on equal matches.
+- Draw: `catalog.drawing(id)`; on a page, `Page.peep("con_man", x, y, height, start, dur, flip=True)` for people
+  (wiped in top to bottom with the pencil, the whiteboard draw-in for finished art), `Page.ink(drawing, ...)` for
+  objects (stroke by stroke). `tabler_ink.icon(name, wash=colour, hatch=True)` adds a wash or hatching.
+- People are never drawn from primitives any more: hands must hold their props and heads must sit on necks, which
+  hand-built figures got wrong (a phone pressed to the chest read as a mug; a note with no hand floated).
+- Add a character as a `CAST` preset with tags; add an object only if search finds nothing that reads, and then
+  through the icon lab.
+- Licences: Open Peeps CC0, Tabler MIT, recorded per entry and in `library/NOTICE.md`. Not used: Excalidraw
+  community libraries (licence not stated per item), Quick, Draw! (amateur 20-second drawings).
+- Builders (`build_peeps.py`, `tabler_ink.py build`) need `pip install svgpath2mpl` and run only when a source is
+  updated; drawing needs only matplotlib, because the geometry is stored ready to draw.
 
 ## API
 - `ink.Drawing(seed)`: `outline`, `path`, `rrect`, `ellipse`, `poly`, `curve`, `hatch(poly, side=..., cross=...)`,

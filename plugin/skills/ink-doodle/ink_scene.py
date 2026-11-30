@@ -10,6 +10,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import os as _os  # noqa: E402
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "library"))
 
 import reel_doodle as dl  # noqa: E402
 import ink  # noqa: E402
@@ -29,6 +32,12 @@ class Page:
         self.items.append(("text", start, dur, end, dict(x=x, y=y, s=s, size=size, color=color, ha=ha, light=light)))
         return self
 
+    def peep(self, preset, x, y, height, start, dur=1.2, end=None, flip=False, **over):
+        """A cast member (library/cast.py, Open Peeps) with bottom centre at (x, y), `height` px tall, wiped in."""
+        import cast
+        self.items.append(("peep", start, dur, end, dict(ch=cast.get(preset, **over), x=x, y=y, h=height, flip=flip)))
+        return self
+
     def arrow(self, x0, y0, x1, y1, start, dur=0.5, color=dl.GRAPHITE, end=None, bend=0.0):
         self.items.append(("arrow", start, dur, end, dict(x0=x0, y0=y0, x1=x1, y1=y1, color=color, bend=bend)))
         return self
@@ -41,6 +50,11 @@ class Page:
                 continue
             if kind == "ink":
                 h = ink.animate(ax, p, start, dur, t, end)
+                if h is not None and start > head_t:
+                    head, head_t = h, start
+            elif kind == "peep":
+                import peeps
+                h = peeps.draw_character(ax, p["ch"], p["x"], p["y"], p["h"], start, dur, t, end, flip=p["flip"])
                 if h is not None and start > head_t:
                     head, head_t = h, start
             elif kind == "arrow":
