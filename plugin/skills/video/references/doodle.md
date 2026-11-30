@@ -36,5 +36,5 @@ with fontTools + brotli). Fonts are not shipped in the plugin.
 
 ## Helpers
 `stroke`, `line`, `loop`, `box`, `arrow` (bent), `cross`, `tick`, `bubble` (chat bubble with tail), `stamp`, `text`,
-`lantern` (the guard as a doodle: eyes open or happy, optional glow), `dots` (a grid of circles drawn one by one, some
+`lantern` (the guard as a doodle of the film's 3D lantern: hipped roof with hanger ring, dark frame around a glowing paper panel, dial with a red needle, big eyes with highlights or happy arcs, wire arms holding red and green stamps; glow and needle options). A recurring character in a doodle film is drawn after its 3D/Short design, not as a generic shape (owner, SupportGuard), `dots` (a grid of circles drawn one by one, some
 crossed, crosses rubbed out later: "14 in 100 become 4"). Kalam has no ✓ or ✗: use `tick` and `cross`.
