@@ -44,3 +44,7 @@
 - **Over-the-shoulder inserts as a plate**: substitute the OTS frames into the front plate's frame folder for the
   writing beats and reuse the front plate's tracks.json (labels must not track points during the inserts).
 - `doodle/build_dialogue_example.py` is the SupportGuard assembler (takes + gaps + scenes + bed); copy and set paths.
+- **Channel intro on long videos** (owner): 2 s, the channel banner (youtube-channel/background-banner.jpg, 16:9) fading
+  in over 0.35 s with the channel motif (kalimba B♭–E♭–G), then a 0.4 s dissolve into the film's first frame; no zoom.
+  ffmpeg: give both inputs `settb=1/24,fps=24` before `xfade`, and `acrossfade` the motif into the film's audio; master
+  the joined file to -14 LUFS. Shorts get a 1.5 s title card in the caption style instead.
