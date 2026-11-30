@@ -28,7 +28,7 @@ class Stroke:
         self.lw, self.color, self.kind, self.alpha = lw, color, kind, alpha
 
     def length(self):
-        return float(np.hypot(np.diff(self.x), np.diff(self.y)).sum()) if len(self.x) > 1 else 0.0
+        return float(np.nansum(np.hypot(np.diff(self.x), np.diff(self.y)))) if len(self.x) > 1 else 0.0
 
 
 def _wobble(x, y, amp, seed, freq=2.0):
@@ -277,7 +277,21 @@ def animate(ax, strokes, start, dur, t, end=None, fade=0.4, pencil=None):
             if budget >= ws:
                 # washes (translucent) sit under all line work; solid fills (occlusion, pupils) keep drawing
                 # order, so a shape in front hides lines behind it (matplotlib otherwise draws every fill first)
-                ax.fill(s.x, s.y, color=s.color, alpha=a * s.alpha, lw=0, zorder=1.9 if s.alpha < 0.9 else 2)
+                z = 1.9 if s.alpha < 0.9 else 2
+                if np.isnan(s.x).any():          # compound shape (NaN-separated rings): holes stay open
+                    from matplotlib.patches import PathPatch
+                    from matplotlib.path import Path as _P
+                    verts, codes = [], []
+                    for ring in np.split(np.column_stack([s.x, s.y]), np.flatnonzero(np.isnan(s.x)) + 1):
+                        ring = ring[~np.isnan(ring[:, 0])]
+                        if len(ring) > 2:
+                            verts += [*ring, ring[0]]
+                            codes += [_P.MOVETO] + [_P.LINETO] * (len(ring) - 1) + [_P.CLOSEPOLY]
+                    if verts:
+                        ax.add_patch(PathPatch(_P(np.array(verts), codes), facecolor=s.color, edgecolor="none",
+                                               alpha=a * s.alpha, zorder=z))
+                else:
+                    ax.fill(s.x, s.y, color=s.color, alpha=a * s.alpha, lw=0, zorder=z)
             budget -= ws
             continue
         if budget >= ws:

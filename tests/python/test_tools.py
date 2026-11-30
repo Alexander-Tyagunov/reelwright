@@ -228,7 +228,7 @@ class DoodleLibrary(unittest.TestCase):
         lid = next(s for s in peeps.data()["parts"]["body"]["Computer"]["shapes"] if s["role"] == "computerColor")
         self.assertEqual(sum(1 for c in lid["c"] if c == 1), 1)                  # one MOVETO: the lid, no holes
 
-    def test_character_wipes_in_with_pencil_then_stays(self):
+    def test_reference_renderer_wipes_in_with_pencil_then_stays(self):
         import cast
         import peeps
         fig, ax = plt.subplots()
@@ -241,6 +241,19 @@ class DoodleLibrary(unittest.TestCase):
         self.assertTrue(0 < mid[1] < 300)                                         # pencil at the wipe line
         self.assertIsNone(done)
         self.assertIsNone(gone)
+
+    def test_cast_on_screen_is_reinked_in_the_house_pen(self):
+        import cast
+        import ink
+        for n in cast.CAST:
+            d = cast.drawing(n)                                                   # baked, no scipy needed
+            pen = [s for s in d.strokes if s.kind in ("outline", "detail")]
+            self.assertGreater(len(pen), 20, n)                                   # traced into pen strokes
+            self.assertTrue(any(s.kind == "fill" and s.alpha < 0.9 for s in d.strokes), n)   # colour as washes
+            self.assertLessEqual(max(s.lw for s in pen), 2.6, n)                  # a fine pen, not the source brush
+            fig, ax = plt.subplots()
+            self.assertIsNotNone(ink.animate(ax, d.place(0, 0, 3), 0, 1, 0.3))    # draws stroke by stroke
+            plt.close(fig)
 
     def test_page_draws_a_cast_member(self):
         from ink_scene import Page, still

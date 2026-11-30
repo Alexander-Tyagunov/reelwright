@@ -72,7 +72,32 @@ def bbox(ch):
     return v.min(0), v.max(0)
 
 
-def draw_character(ax, ch, x, y, height, start=0.0, dur=1.0, t=10.0, end=None, fade=0.4, flip=False, zorder=2):
+CLOTH = CLOTH_COLOURS = {"#c9d6e8", "#b9c7a5", "#e8c48a"}       # garment washes that take the house hatching
+
+
+def _house_hatch(ax, tp, a, zorder, flip):
+    """The house pen over library art: thin 45-degree hatching on the shadow side of each garment, the same mark
+    as the bespoke drawings (ink.hatch), so library characters sit in the film's world."""
+    v = tp.vertices
+    (x0, y0), (x1, y1) = v.min(0), v.max(0)
+    w, h = x1 - x0, y1 - y0
+    if w < 8 or h < 8:
+        return
+    b0, b1 = (x0, x0 + 0.42 * w) if flip else (x1 - 0.42 * w, x1)      # the side away from the light
+    gap = max(4.0, h / 40)
+    clipper = PathPatch(tp, transform=ax.transData, facecolor="none", edgecolor="none")
+    ax.add_patch(clipper)
+    for c in np.arange(b0 - h, b1, gap):                                 # lines y - y0 = x - c, kept inside the band
+        xa, xb = max(b0, c), min(b1, c + h)
+        if xb - xa < 2:
+            continue
+        ln, = ax.plot([xa, xb], [y0 + xa - c, y0 + xb - c], color=INK, lw=0.7, alpha=0.55 * a, zorder=zorder,
+                      solid_capstyle="round")
+        ln.set_clip_path(clipper)
+
+
+def draw_character(ax, ch, x, y, height, start=0.0, dur=1.0, t=10.0, end=None, fade=0.4, flip=False, zorder=2,
+                   house=True):
     """Draw with bottom centre at (x, y) on a y-up page, `height` px tall, revealed by a top-to-bottom wipe over
     `dur` (the whiteboard 'draw-in' for finished art) and faded out before `end`. Returns the pencil position while
     drawing, else None."""
@@ -93,10 +118,13 @@ def draw_character(ax, ch, x, y, height, start=0.0, dur=1.0, t=10.0, end=None, f
     if p < 1:
         clip = Rectangle((x - w, sweep), 2 * w, height + 10, transform=ax.transData)
     for path, col in ch:                          # the artist's own layer order (hair silhouette under the face)
-        patch = PathPatch(path.transformed(T), facecolor=col, edgecolor="none", alpha=a, zorder=zorder)
+        tp = path.transformed(T)
+        patch = PathPatch(tp, facecolor=col, edgecolor="none", alpha=a, zorder=zorder)
         ax.add_patch(patch)
         if clip is not None:
             patch.set_clip_path(clip)
+        if house and col in CLOTH and p >= 1:     # hatching comes last, after the wipe, as in the bespoke art
+            _house_hatch(ax, tp, a, zorder, flip)
     if p < 1:
         rows = 7                                  # the pencil scribbles left-right as the wipe comes down
         ph = (p * rows) % 1.0

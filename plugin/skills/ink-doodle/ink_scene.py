@@ -33,10 +33,9 @@ class Page:
         return self
 
     def peep(self, preset, x, y, height, start, dur=1.2, end=None, flip=False, **over):
-        """A cast member (library/cast.py, Open Peeps) with bottom centre at (x, y), `height` px tall, wiped in."""
+        """A cast member (library/cast.py), re-inked in the house pen, bottom centre at (x, y), `height` px tall."""
         import cast
-        self.items.append(("peep", start, dur, end, dict(ch=cast.get(preset, **over), x=x, y=y, h=height, flip=flip)))
-        return self
+        return self.ink(cast.drawing(preset, **over), x, y, height / 100.0, start, dur, end, flip)
 
     def arrow(self, x0, y0, x1, y1, start, dur=0.5, color=dl.GRAPHITE, end=None, bend=0.0):
         self.items.append(("arrow", start, dur, end, dict(x0=x0, y0=y0, x1=x1, y1=y1, color=color, bend=bend)))
