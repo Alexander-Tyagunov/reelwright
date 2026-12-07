@@ -229,6 +229,9 @@ once a service is chosen. These are rough; the range test in stage 1 will correc
 
 - Narration. Set aside by the owner for now. Local voices keep the "sends no data" promise; a keyed voice
   service would have to be opt-in.
+- Sparse plates in the engine. Long narrated films render only changed poses (`reel_blender.holds`) and are
+  assembled with ffmpeg today; `reel plate` and `reel assemble` should accept a plate with a change list, so
+  labels, gates and the sound bed apply to those films too (`docs/LEARNINGS-film-4.md`).
 - Fonts beyond Latin and Cyrillic.
 - A way for a film to carry a vendored drawing library when it is worth it. WebGL is slow without a GPU.
 

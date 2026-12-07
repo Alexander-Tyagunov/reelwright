@@ -1,4 +1,4 @@
-# YouTube performance for explainers: sourced rules (2026-11-29)
+# YouTube performance for explainers: sourced rules (2026-11-29, updated 2026-12-07)
 
 Every rule has its source. Treat vendor studies (vidIQ, Opus, Descript) as evidence of what top videos share, not proof
 of cause.
@@ -35,5 +35,29 @@ of cause.
 11. A Short that feels like an advert gets swiped (Social Media Examiner).
 
 ## Disclosure
-12. AI music and realistic synthetic voices need YouTube's "altered or synthetic content" answer = Yes; it does not
-    limit reach or monetisation (YouTube Help 14328491).
+12. The upload form's **AI use** question (December 2026) asks four things: does the video make a real person appear
+    to say or do something they didn't, alter footage of a real event or place, generate a realistic-looking scene
+    that didn't occur, or use AI music as the main focus. Only realistic content needs the label; clearly
+    unrealistic content such as animation does not, and AI voice narration does not by itself unless it imitates a
+    real person (YouTube Help 14328491; NBC News, March 2024). Background AI music is not "the main focus".
+    `publish/references/upload-checklist.md` has the reasoning to write down per film.
+
+## Shorts that support a long video (checked 5 December 2026)
+13. **A supporting Short is its own story, written for the Short**, not a clip cut from the long video: 60 to 90 s,
+    one obstacle and its solution, a payoff line that sums it up. A clip "sums up nothing and ends nowhere" (the
+    owner's verdict on the first strawberry Short).
+14. **Loop it.** End on the opening question and make the last frame match the first, so the replay has no visible cut.
+15. **No "watch the full video" outro.** Set the Short's **Related video** (Studio, Video elements) to the long video;
+    put the long video's link in the description too.
+16. **Cover:** a 9:16 still made for the Short (1080 x 1920), uploaded under Thumbnail in Studio on a computer.
+    Description: one sentence, the link, two or three hashtags; say the keywords aloud (YouTube transcribes the audio).
+17. **Captions** burnt in at about 66 % of the frame height, clear of the Shorts interface at the bottom and right;
+    one key word per caption highlighted. Post the Short a day after the long video, so each gets its own first day.
+
+## Promotion (the channel's own numbers, December 2026)
+18. **Paid views did not make subscribers:** about 5,200 ad views gave about 4 subscribers, and ad viewers who leave
+    early teach the recommendation system the wrong audience for a new channel. Do not run ads for a video until it
+    has proven itself organically (click rate about 5 % or more, more than 40 % viewed).
+19. **Promote where the topic's audience already is,** in each place's native form: a 20 to 30 s clip with the idea in
+    the post and the link in a comment (Reddit's rules first), a plain factual title on Hacker News, native video on
+    X, Bluesky, Threads and LinkedIn, a Community post, and a card or end screen on the channel's strongest video.
