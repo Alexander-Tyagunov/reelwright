@@ -1,0 +1,104 @@
+{
+ "book": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: thin 3/4 cover read as a notepad; page block on the right looked like a second spine; ribbon at the top read as a stray tick. Changed: page block on top and side with page lines, rounded spine, ribbon over the cover.",
+   "date": "2026-11-30"
+  }
+ ],
+ "sealed_book": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: padlock too small to read at 150 px. Changed: bigger lock on an occluding body, thicker strap.",
+   "date": "2026-11-30"
+  }
+ ],
+ "attacker_glyph": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: thin red band with no holes read as sunglasses. Changed: wide mask with two eye holes; min size 36 -> 48 px.",
+   "date": "2026-11-30"
+  }
+ ],
+ "attack_card": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: mask at 0.32 scale on the corner read as a bow. Changed: mask inside a round badge that hides the bubble, 0.4 scale.",
+   "date": "2026-11-30"
+  },
+  {
+   "hash": "v2",
+   "verdict": "fail",
+   "by": "claude, lab4 self-check",
+   "note": "v2: the mask's red wash disappeared under the badge's solid fill; its stick poked out of the badge. Changed: mask fill made solid and drawn first, stick dropped inside badges.",
+   "date": "2026-11-30"
+  }
+ ],
+ "note_stack": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: back notes' lines showed through the front note, a tangle. Changed: paper-coloured occlusion under each note; back notes carry no lines.",
+   "date": "2026-11-30"
+  },
+  {
+   "hash": "v2",
+   "verdict": "fail",
+   "by": "claude, lab4 self-check",
+   "note": "v2: with occlusion working, the occluder hid the notes' own yellow wash (washes sit under solid fills) and the back notes' second pen pass, moved to the end by the reordering, was drawn over the front note. Changed: occlude(poly, tint) makes a solid pre-mixed colour; reordering stays inside each layer between solid fills.",
+   "date": "2026-11-30"
+  }
+ ],
+ "card_stack": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: same see-through tangle. Changed: occlusion per card.",
+   "date": "2026-11-30"
+  }
+ ],
+ "server_rack": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: one cabinet read as a filing cabinet. Changed: two cabinets side by side, green lights on every unit.",
+   "date": "2026-11-30"
+  }
+ ],
+ "mask": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1: feather squiggle read as noise. Removed.",
+   "date": "2026-11-30"
+  }
+ ],
+ "_engine": [
+  {
+   "hash": "v1",
+   "verdict": "fail",
+   "by": "claude, lab1 self-check",
+   "note": "v1 early sheet: with both pen passes of every contour drawn first, 40 % of the ink was bare boxes. Changed ink.animate: second passes and hatching after the details; author diagnostic parts right after the silhouette.",
+   "date": "2026-11-30"
+  },
+  {
+   "hash": "v2",
+   "verdict": "fail",
+   "by": "claude, lab4 self-check",
+   "note": "v2 test proof failed: matplotlib draws every fill before every line, so occlusion fills could not hide anything and washes could never cover lines. Changed ink.animate: washes (alpha < 0.9) zorder 1.9 under all lines, solid fills zorder 2 in drawing order.",
+   "date": "2026-11-30"
+  }
+ ]
+}

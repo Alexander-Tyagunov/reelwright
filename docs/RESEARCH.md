@@ -135,9 +135,26 @@ music and sound-effects library, captions and a publishing step.
 The README of that repository does not describe any automated check of the output. Its quality control is the
 person approving previews, which is the gap Reelwright's measured gate fills.
 
+## Voice and music (2026-11-29)
+
+Read for the SupportGuard film, when the owner chose ElevenLabs for narration and music. The rules that came out
+of it live in `plugin/skills/video/references/voice-and-music.md`: Eleven v4 for narration, a script written for
+the ear with numbers as words, few voice-only audio tags, generation by scene with context, one continuous music
+bed per film, five decided questions in every music prompt, and no artist names in music prompts. On the gender
+of the narrator, the one controlled study found (CXL Institute, 202 viewers, four voices of one explainer) rates
+female voices as more trustworthy and the professional female voice as most preferred, with limits the authors
+state; the reference makes it a tested default, not a rule.
+
 ## Sources
 
 - Anthropic: [Claude Fable 5.2 product page](https://anthropic.com/claude/fable); [launch post](https://www.anthropic.com/news/claude-fable-and-mythos-5-2); [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2); Claude Code docs on [subagents](https://code.claude.com/docs/en/sub-agents), [skills](https://code.claude.com/docs/en/skills), [plugins](https://code.claude.com/docs/en/plugins-reference) and the [advisor](https://code.claude.com/docs/en/advisor)
 - Posts: [@AveryRunsAI stickman guide](https://x.com/AveryRunsAI/status/2124444676937621723); [@flxrnc repo list](https://x.com/flxrnc/status/2124608918899118512) and [Motion Playbook](https://x.com/flxrnc/status/2120207374250049675); [@seeconvm course](https://x.com/seeconvm/status/2122405510779375668); [@beamnxw Motion Engineering](https://x.com/beamnxw/status/2108616740846420354)
 - Field reports: [Jonathan Edwards, "Fable 5.2: A guide to the best model in the world"](https://limitededitionjonathan.substack.com/p/the-best-model-in-the-world); [Simon Willison on effort levels](https://simonwillison.net/2026/Nov/9/llm-anthropic/); [iArt, seven motion prompts on three models](https://www.iart.ai/blog/fable-5-2-motion-graphics)
 - Repositories read: the 15 in the list (Excalidraw, Rough.js, Manim, huashu-motion, Magic UI, ui-ux-pro-max-skill, GSAP, Taste Skill, Impeccable, three.js, Blender MCP, HyperFrames, Remotion, Remotion Skills, FFmpeg) and five more that the linked playbook names (remotion-dev/claude-code-plugin, greensock/gsap-skills, bradautomates/claude-video, Vanilagy/mediabunny, ChromeDevTools/chrome-devtools-mcp).
+
+- ElevenLabs, Text to Speech best practices: https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices
+- ElevenLabs, Models: https://elevenlabs.io/docs/overview/models
+- ElevenLabs, Text to Speech API reference: https://elevenlabs.io/docs/api-reference/text-to-speech/convert
+- ElevenLabs, Music best practices: https://elevenlabs.io/docs/overview/capabilities/music/best-practices
+- ElevenLabs, Music terms: https://elevenlabs.io/music-terms
+- CXL Institute, voice-over study: https://cxl.com/research-study/video-voice-over-study/

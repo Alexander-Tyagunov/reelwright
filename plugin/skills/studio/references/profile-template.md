@@ -25,6 +25,8 @@ What this channel or studio is, in one or two of his sentences. not stated yet
 
 How the films speak: plain or playful, how many words on screen, who is addressed. not stated yet
 
+- Narrator: not stated yet (his own voice, a clone of it, or a named stock voice with its ID; one per series)
+
 ## In his words
 
 ### Accepted

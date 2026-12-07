@@ -396,7 +396,8 @@ eat the strokes; `printed_text(out_png, font, size_mm, lines, px_per_mm, ink, se
 gain, uneven ink and pinholes. Both write RGBA (ink in RGB, strokes in alpha) covering a whole face and return its size and
 measurements (ink box in mm, line ends or row widths). Mix the image into a paper material by its alpha (`examples/paper_desk/
 shots.py`, `tag_material`) so fibre and light stay the paper's. Look at the proof at 100 % and check digits and capitals of the
-face: a handwriting face drew "1M" as "IM".
+face: a handwriting face drew "1M" as "IM". `flags="1I%"` adds the flag of a 1, the bars of a capital I and a drawn "%" (the face's
+read as "/."); a "\u2248" is always drawn as two wavy strokes (the face has no glyph), a ">" as an arrow.
 
 ## 14. `stills.py`: pictures, not plates
 `render_still_at(scene, path, size, ...)` renders the live scene at a size and restores the scene's own size (Blender). The

@@ -51,6 +51,16 @@ Done when every file that applies exists, and:
   `settings.md` names the vertical export as the file to upload (`out/film-9x16.export/film-9x16-youtube.mp4`), and there are
   no chapters and no end screen in it; the 1280 x 720 rule and the 2 MB limit are for the regular video only.
 
+## A Short that supports a long video
+
+When the Short exists to send viewers to a long video, it is a film of its own, not a cut of the long one
+(`video/references/youtube-performance.md`, rules 13 to 17): its own 60 to 90 s script with one obstacle, a solution
+and a payoff line; an ending that asks the opening question again over a last frame that matches the first; burnt-in
+captions at about 66 % of the height. For it, `thumbnail-short.jpg` is a cover still rendered for the Short (the
+question in large type over the film's main props), not just a plate frame. `settings.md` gives: Related video = the
+long video; description = one sentence, the long video's link, two or three hashtags; scheduled about a day after the
+long video. Never end it on "watch the full video".
+
 ## Formats
 
 Read `refs/platforms.md`. A 16:9 film of any length is a regular video. A vertical or square version is a

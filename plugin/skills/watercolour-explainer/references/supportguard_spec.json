@@ -1,0 +1,143 @@
+{
+ "sheets": {
+  "guard": {
+   "names": [
+    "idle",
+    "blink",
+    "stamp_red",
+    "stamp_green",
+    "reading",
+    "alarmed",
+    "studying",
+    "proud"
+   ],
+   "character": true
+  },
+  "customer": {
+   "names": [
+    "typing",
+    "typing_blink",
+    "why",
+    "relieved",
+    "phone",
+    "thinking",
+    "idea",
+    "cheer"
+   ],
+   "character": true
+  },
+  "conman": {
+   "names": [
+    "smug",
+    "smug_blink",
+    "offer_card",
+    "caught",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "character": true
+  },
+  "engineer": {
+   "names": [
+    "explain",
+    "explain_blink",
+    "idea",
+    "thumbs_up",
+    "laptop",
+    "sticky_note",
+    "shrug",
+    "arms_crossed"
+   ],
+   "character": true
+  },
+  "bot": {
+   "names": [
+    "idle",
+    "blink",
+    "eager",
+    "obeys",
+    "confused",
+    "worried",
+    "happy",
+    "salute"
+   ],
+   "character": true,
+   "main_only": [
+    "confused"
+   ]
+  },
+  "crowd": {
+   "names": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "angry_man",
+    "annoyed_woman"
+   ],
+   "character": true
+  },
+  "props-a": {
+   "names": [
+    "note_card",
+    "note_card_back",
+    "sticky_note",
+    "sticky_stack",
+    "sealed_book",
+    "open_book",
+    "exam_paper",
+    "safe"
+   ],
+   "character": false
+  },
+  "props-b": {
+   "names": [
+    "laptop",
+    "phone",
+    "server_rack",
+    "gauge_dial",
+    "gauge_needle",
+    "coupon",
+    "parcel",
+    "envelope"
+   ],
+   "character": false
+  },
+  "props-c": {
+   "names": [
+    "document",
+    "magnifier",
+    "padlock",
+    "shield",
+    "mask",
+    "clipboard",
+    "message_pile",
+    "rubber_stamp"
+   ],
+   "character": false
+  },
+  "ui": {
+   "names": [
+    "banner",
+    "blob",
+    "card",
+    "bubble",
+    "arrow",
+    "tick",
+    "cross",
+    "underline"
+   ],
+   "character": false
+  }
+ },
+ "singles": [
+  "bg-help-desk",
+  "bg-data-centre",
+  "strip-town-far",
+  "strip-street-near"
+ ]
+}

@@ -271,7 +271,34 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
   re-renders those poses before assembly. The check finds the symptom; it does not prevent the fault.
 - **Check:** `tests/unit/plate-brightness.test.ts` runs the check on frames of that shot.
 
+### A film's copy of the Blender library differs from the plugin's
+
+- **Symptom:** a film folder's `lib/reel_blender/` lacked a fix the plugin already had (the open-file check) and
+  carried a different `__version__`.
+- **Cause:** the copy is made by hand when a film starts and is not refreshed when the plugin changes.
+- **Fix:** sync the copy from the plugin, never the other way round:
+  `rsync -a --delete --exclude __pycache__ plugin/skills/video/blender/reel_blender/ <films>/lib/reel_blender/`.
+- **Check:** `diff -rq plugin/skills/video/blender/reel_blender <films>/lib/reel_blender -x __pycache__` prints
+  nothing. A `reel doctor` check is on the later list in `docs/LEARNINGS-film-2.md`.
+
+### A director's budget fitted the owner's cap only on paper
+
+- **Symptom:** the treatment's token budget summed to just under the owner's cap; the treatment step alone then
+  used four times its own line.
+- **Cause:** the director shrank each step below the measured figures in `film/pipeline.md` to fit the cap.
+- **Fix:** `reel-director` keeps the measured figures and states the overrun; the film skill adds up agent token
+  reports at each gate and stops for the owner when the spend plus the remaining steps passes the cap.
+- **Check:** a treatment whose steps fall below the measured ranges says why, or states the overrun.
+
 ## Packaging
+
+### `npm run check` fails with tsconfig option errors on a fresh clone
+
+- **Symptom:** `error TS6046: Argument for '--lib' option must be ...` and `Unknown compiler option
+  'erasableSyntaxOnly'`, on main as well as on a branch.
+- **Cause:** `node_modules` is missing, so `tsc` resolves to an older global TypeScript.
+- **Fix:** `npm ci` in the repository root (never in `plugin/`).
+- **Check:** `npm run check` passes all unit tests.
 
 ### The plugin does not install in the Claude app
 
@@ -283,3 +310,33 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 - **Cause:** chat copies only the skill's own folder into its sandbox.
 - **Fix:** the engine lives in `skills/video/`. The other skills refer to it as a sibling folder and, when it is
   not there, say to load the `video` skill and use the path it gives.
+
+- **Layout gate misses a label over its own subject** (film 2, sample A1): a label placed on the tracked note
+  passed `reel qa` layout. Add a check that a label's box does not intersect its track's projected bounds.
+
+- **Bridge transfer rewrites MP4 chunks** (film 2): a chunk that starts with an MP4 header grows by 5,875 bytes in
+  device_commit_files. Transfer media gzipped and verify md5 after joining.
+- **Text overlays have no colour or size option** (film 2): a payoff word ("ALLOWED") can only be a small chip.
+
+## Sound and voice
+
+### The music restarted in the middle of a Short
+
+Seen on the SupportGuard Short (2026-11-29): the owner heard the music stop and start again at about 43 s. The
+film was assembled from two parts, and each part had its own generated bed, so the bed restarted at the join.
+Fix: a film gets one continuous bed for its full length, made once over the assembled timeline. A composed bed
+is generated at the exact film length (`video/references/voice-and-music.md`, rule 13). Never join beds without
+a crossfade at a scene break.
+
+### The scratch narration sounded robotic
+
+The first cut of the SupportGuard main video used the system `say` voice as a stand-in, and the owner rejected
+the whole video partly for it. A stand-in voice is never shown to the owner as a cut; show the picture silent
+with captions, or use the chosen narrator (`voice-and-music.md`).
+
+## Runaway audio mix filled the disk (SupportGuard, 2026-11-29)
+An ffmpeg mix with `apad` and no output length ran for 2 minutes at 1,370x speed and wrote a 34.6 GB WAV (50 hours
+of padding) into the user's temp folder before it was killed. Rules: every mix that uses `apad`, `aloop` or `-stream_loop`
+gets an explicit `-t SECONDS` (or `whole_dur=`); write to the workspace, not the system temp; before a long export check
+free space (`df`) and stop under 3 GB. A file deleted through the Claude app's virtual machine stays allocated until
+the app quits if the VM still has it open (`sudo lsof +L1`).

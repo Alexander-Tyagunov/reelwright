@@ -13,7 +13,9 @@ Reelwright is a plugin for Claude that makes short films. You give it a subject.
 several ways the film could look, builds one real shot for you to judge, and then animates, renders, assembles
 and measures the rest.
 
-It needs Blender and a Blender MCP server. There is nothing else to buy or connect.
+It needs Blender and a Blender MCP server. Narration and composed music are optional: connect ElevenLabs'
+ElevenCreative server (`https://api.elevenlabs.io/v1/mcp-creative`) and Reelwright uses your account for the
+voice and the music bed. Without it, films use the built-in generated sound.
 
 ## Install
 
@@ -21,6 +23,15 @@ It needs Blender and a Blender MCP server. There is nothing else to buy or conne
 claude plugin marketplace add Alexander-Tyagunov/reelwright
 claude plugin install reelwright@reelwright
 ```
+
+For a narrator and music, also connect ElevenCreative. In Claude Code:
+
+```bash
+claude mcp add --transport http elevencreative https://api.elevenlabs.io/v1/mcp-creative
+```
+
+Then run `/mcp` and sign in. In the Claude app, add it under Settings > Connectors > Add custom connector with the
+same URL (not the directory entry, which has no music).
 
 Open Blender, connect its MCP server to your Claude session, and ask:
 

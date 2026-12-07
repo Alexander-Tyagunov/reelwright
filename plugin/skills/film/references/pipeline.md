@@ -50,7 +50,8 @@ Length        seconds (30 to 90 is the range this pipeline was built on; an iden
 Formats       16:9 1920x1080; add 9:16 1080x1920 or 1:1 1080x1080 only if asked or the profile lists it
 Frame rate    24 unless the film will be cut into other footage (an ident, an insert): then that footage's rate,
               which must be a multiple of the pose rate (12 poses a second) or the poses are held unevenly
-Sound         generated bed and cues (default), silent, or the owner's own track
+Sound         generated bed and cues (default), silent, the owner's own track, or an ElevenLabs narrator and
+              music bed (`video/references/voice-and-music.md`; narrator from the profile's Voice section)
 Direction     the owner's words about look, tone or references, quoted; "none given" if none
 Series        new world, or the next film in an existing one (name the ledger entry)
 Profile       what was taken from studio/PROFILE.md, one line per item
@@ -126,6 +127,24 @@ shot on the first shot's set and camera, registered as an extra shot (`film.regi
 cut into it is invisible; prove the cut with `reel_blender.checks.match` in the workspace (shift, brightness and
 edge ratio of the intro's last frame against the first shot's first frame). An outro can
 be a hold built from the last shot's static poses with end text composited by the engine (`outro-texts.json`).
+
+### Long narrated films: voice first, held poses
+
+A film of several minutes with narration (an explainer of 3 to 12 minutes) is built differently from a 90-second
+film, because most of its poses are holds. Proven on the 5:24 strawberry explainer (`docs/LEARNINGS-film-4.md`):
+
+- **Voice first.** Record, trim and loudness-match every line before any shot is built; measure each line and the
+  pauses inside it (`ffmpeg -af silencedetect=noise=-38dB:d=0.16`, parsed by `reel_blender.voice_timing.parse_silences`),
+  and lay the lines out with `voice_timing.layout`. Builders place events with `at`, `word` and `end`, never at a
+  guessed second. Several shots on one set share one sequence timeline (`seq_off`), so state carries across cuts.
+- **Render only what changes.** Each prop's state is baked per pose; `reel_blender.holds.changed_poses` gives the
+  poses where anything visible changes, and only those go to `film.submit(shot, frames=...)` (3,893 poses became 725
+  renders, about 2 hours instead of 10). Save the list as `plan/changes_<shot>[@9x16].json`.
+- **Assemble with holds.** The plates are sparse, so `reel plate` and `reel assemble` do not apply to them yet.
+  Assemble each shot with `holds.hold_list`, `holds.concat_text` and ffmpeg's concat demuxer, always with
+  `-frames:v holds.output_frames(...)`; join the shots with `-c copy`, then add the mixed sound with `-c:v copy`.
+  Without the exact frame count every shot gains a frame and a 20-shot film drifts most of a second off its voice.
+- **Vertical.** The same builders take `fmt="9:16"` (`build_shot` and `submit`), with plates in `plates/<shot>@9x16/`.
 
 ## 7. Render queue
 

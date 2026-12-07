@@ -93,6 +93,16 @@ Seeds: every helper in `craft` takes a seed and returns the same numbers on ever
 7. Is there at least one thing in frame that shows how it was built?
 8. Can you see every face at the beat that is about faces? (Puppets cheat toward the lens.)
 9. Do the bright things still have their colour, or have they gone white?
+10. **Staging truth.** Does every prop face the character who uses it, not the lens? A card a character reads
+    faces the character; a page it writes on is the right way up for the writer; a desk slopes toward whoever sits
+    at it; a tool is held from the side it would be held. When the audience must read what the character reads,
+    move the camera (over the shoulder, or a cut to an insert from the character's side); never turn the prop to
+    the lens. Filed or stored papers (a rack, a heap, a noticeboard) may face the lens: that is where a reader stands. So a
+    message can reveal its verdict naturally by being turned and filed after the character has judged it
+    (SupportGuard A/D restage: the note faces the guard while read and stamped, then turns as it is slid into the
+    rack, stamped face out). From the front the audience may see only the backs of the papers: that is honest and enough, the
+    action (looking, writing, turning) tells the story. Props turned to the lens are the strongest tell of a
+    staged, AI-made picture; the owner rejected exactly this (SupportGuard, shot S, 2026-11-29).
 
 ## 4. What did not work (example shot)
 - Cone trees from two folded triangles read as low-poly CG at once. A snipped fir outline with a fold reads as paper.

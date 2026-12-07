@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Long narrated films.** `reel_blender.holds` renders only the poses where something visible changes and assembles them with
+  ffmpeg's concat demuxer at an exact frame count (without it every shot gained a frame and a 20-shot film drifted 0.7 s off its
+  voice). `reel_blender.voice_timing` lays recorded lines out in shots: silencedetect pauses, whole-pose shot lengths, and
+  `at`/`word`/`end` poses for events. Both are pure Python with unit tests and an ffmpeg proof. Pipeline section 6 says how.
+- **Shorts that support a long video** are written as their own looping story with a cover, a Related video and a one-line
+  description (publish skill; youtube-performance rules 13 to 17).
+- **AI-use answer corrected.** The reference said AI music and synthetic voices need "Yes"; YouTube's form asks about four
+  realistic cases, which background music and voice narration are not. Promotion rules from the channel's own ad numbers.
+- `docs/LEARNINGS-film-4.md`: the strawberry explainer and its Short.
+- `reel_blender.lettering.hand_lettering` draws a "≈" (two wavy strokes) for faces without the glyph, and a "%" whole when `"%"` is in `flags` (a handwriting face's % read as "/." at 100 %); older textures are unchanged.
+
 ## 0.2.0 (27 November 2026)
 
 - **Fixes from a cold-start test.** A fresh session that could read only the installed plugin made a 6-second film in two

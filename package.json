@@ -13,6 +13,7 @@
     "lint": "biome check .",
     "fix": "biome check --write .",
     "test": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:python": "python3 -m unittest discover -s tests/python -v",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.ts\"",
     "check": "npm run typecheck && npm run lint && npm test"
   },

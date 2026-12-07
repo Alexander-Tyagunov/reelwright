@@ -84,6 +84,29 @@ def _arrow(canvas, x, yb, em_px, r):
     return ln
 
 
+def _approx(canvas, x, yb, em_px, r):
+    """A drawn "\u2248" (two stacked wavy strokes, for faces without the glyph) at the height of the small letters, 0.8 em
+    wide. Returns its length."""
+    d, w, ln = ImageDraw.Draw(canvas), max(3, int(round(em_px * 0.068))), 0.8 * em_px
+    j = lambda a: r.uniform(-a, a) * em_px
+    for k, dy in enumerate((0.40, 0.20)):
+        y0 = yb - dy * em_px - 0.02 * em_px * k
+        pts = [(x + 0.04 * em_px + ln * t, y0 - 0.075 * em_px * math.sin(2 * math.pi * t) + j(0.006)) for t in (0.0, 0.17, 0.33, 0.5, 0.67, 0.83, 1.0)]
+        _stroke(d, pts, w)
+    return ln + 0.08 * em_px
+
+
+def _percent(canvas, x, yb, em_px, r):
+    """A drawn "%" (a slash and two small rings), for faces whose % reads as "/." Returns its length."""
+    d, w, ln = ImageDraw.Draw(canvas), max(3, int(round(em_px * 0.068))), 0.78 * em_px
+    j = lambda a: r.uniform(-a, a) * em_px
+    _stroke(d, [(x + 0.62 * ln + j(0.01), yb - 0.60 * em_px), (x + 0.38 * ln, yb - 0.30 * em_px), (x + 0.14 * ln + j(0.01), yb + 0.02 * em_px)], w)
+    for cx, cy in ((x + 0.14 * ln, yb - 0.50 * em_px), (x + 0.78 * ln, yb - 0.13 * em_px)):
+        rr = 0.15 * em_px
+        d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=255, width=max(2, w - 1))
+    return ln + 0.06 * em_px
+
+
 def _glyph(path, ch, em_px, slant, turn):
     """One letter on its own layer: (image, x of its origin, y of its baseline)."""
     f = ImageFont.truetype(path, max(8, int(round(em_px))))
@@ -94,11 +117,54 @@ def _glyph(path, ch, em_px, slant, turn):
     return im.rotate(turn, resample=Image.BICUBIC, center=(pad, base)), pad, base
 
 
-def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, rise_mm, sag_mm, r):
-    """Set one line letter by letter on a drifting baseline. Returns where it ends (mm from the left)."""
+def _flag(canvas, im, box, em_px, r, ch="1"):
+    """Draw the flag of a handwritten 1 (a stroke down-left from the top of the stem), or the two bars of a capital I
+    (ch "I": not used, a flagged I is drawn whole by _capital_i), onto canvas, where the glyph image `im` was pasted at `box`."""
+    bb = im.getbbox()
+    if not bb:
+        return
+    a = np.asarray(im, dtype=np.float32)
+    top = a[bb[1]:bb[1] + max(2, int(0.08 * (bb[3] - bb[1])))]
+    xs = np.nonzero(top > 100)[1]
+    tx = box[0] + (float(xs.mean()) if xs.size else 0.5 * (bb[0] + bb[2]))
+    ty = box[1] + bb[1] + 0.02 * em_px
+    w = max(3, int(round(em_px * 0.075)))
+    end = (tx - em_px * r.uniform(0.17, 0.22), ty + em_px * r.uniform(0.13, 0.18))
+    ImageDraw.Draw(canvas).line([(tx, ty), ((tx + end[0]) / 2, (ty + end[1]) / 2 - 0.01 * em_px), end], fill=255,
+                                width=w, joint="curve")
+
+
+I_SERIF = 0.13      # half width of a capital I's serifs, in em
+
+
+def _stroke_px(im):
+    """Stroke width of a glyph image in px: the median run of ink across its rows."""
+    a = np.asarray(im) > 100
+    runs = [int(row.sum()) for row in a if row.any()]
+    return float(np.median(runs)) if runs else 0.0
+
+
+def _capital_i(canvas, x, yb, em_px, cap_px, w, r):
+    """A capital I drawn whole (not the font's glyph): a straight vertical stem from the baseline `yb` up `cap_px`, with
+    a short level serif centred on it at the top and at the bottom, both the same width. The font's own I with bars
+    added at its bbox read as a "Z" on a phone (the slanted stem joins the bars' opposite ends). Returns the advance."""
+    h = I_SERIF * em_px
+    cx = x + h + 0.03 * em_px
+    top = yb - cap_px
+    d = ImageDraw.Draw(canvas)
+    _stroke(d, [(cx, top), (cx, yb)], w)
+    j = r.uniform(-0.004, 0.004) * em_px                   # one small offset for both ends of a serif: it stays level
+    for y in (top + 0.5 * w, yb - 0.5 * w):
+        _stroke(d, [(cx - h, y + j), (cx + h, y + j)], w)
+    return 2 * h + 0.08 * em_px
+
+
+def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, rise_mm, sag_mm, r, flags=""):
+    """Set one line letter by letter on a drifting baseline. Characters in `flags` (a "1") get a drawn flag stroke.
+    Returns where it ends (mm from the left)."""
     em = em_mm * scale
     f0 = ImageFont.truetype(path, int(round(em)))
-    total = f0.getlength(text.replace(">", "nn"))
+    total = f0.getlength(text.replace(">", "nn").replace("\u2248", "nn").replace("%", "nn" if "%" in flags else "%"))
     x = left_mm * scale
     base = lambda px: ((face_h_mm - base_mm) * scale - rise_mm * scale * (px - left_mm * scale) / total
                        + sag_mm * scale * math.sin(2.3 * math.pi * (px - left_mm * scale) / total + 0.7))
@@ -107,6 +173,16 @@ def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, 
             x += f0.getlength(" ") * r.uniform(0.85, 1.2)
         elif ch == ">":
             x += _arrow(canvas, x + 0.05 * em, base(x), em, r) + 0.12 * em
+        elif ch == "%" and "%" in flags:
+            x += _percent(canvas, x, base(x), em, r) + 0.04 * em
+        elif ch == "\u2248":
+            x += _approx(canvas, x, base(x), em, r) + 0.06 * em
+        elif ch == "I" and "I" in flags:
+            size = em * r.uniform(0.985, 1.02)
+            im, pad, gb = _glyph(path, "I", size, 0.0, 0.0)
+            bb = im.getbbox() or (0, 0, 0, int(0.7 * size))
+            w = max(3, int(round(_stroke_px(im) or 0.075 * size)))
+            x += _capital_i(canvas, x, base(x) + r.uniform(-0.02, 0.02) * em, size, gb - bb[1], w, r)
         else:
             size = em * r.uniform(0.965, 1.04)
             im, pad, gb = _glyph(path, ch, size, r.uniform(-0.045, 0.06), r.uniform(-1.6, 1.6))
@@ -114,6 +190,8 @@ def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, 
             box = (int(round(x - pad)), int(round(yb - gb)))
             region = canvas.crop((box[0], box[1], box[0] + im.size[0], box[1] + im.size[1]))
             canvas.paste(ImageChops.lighter(region, im), box)
+            if ch in flags:
+                _flag(canvas, im, box, size, r, ch)
             nxt = text[i + 1] if i + 1 < len(text) and text[i + 1] not in " >" else ""
             step = f0.getlength(ch + nxt) - f0.getlength(nxt) if nxt else f0.getlength(ch)
             x += step * size / em + r.uniform(-0.012, 0.022) * em
@@ -121,19 +199,20 @@ def _letter_line(canvas, path, scale, face_h_mm, text, em_mm, left_mm, base_mm, 
 
 
 def hand_lettering(out_png, font, size_mm, lines, px_per_mm=19.0, ink=(38, 33, 31), seed=1, proof=None, paper=(226,
-        208, 170)):
+        208, 170), flags=""):
     """Write hand lettering as a transparent PNG covering a face of size_mm = (width, height) millimetres.
 
     font: path of a handwriting face (.ttf, .otf, .woff, .woff2). lines: [(text, em_mm, left_mm, baseline_mm, rise_mm,
-    sag_mm)]: the text (a ">" is drawn as an arrow, for faces without one), its em size, its left edge and baseline
+    sag_mm)]: the text (a ">" is drawn as an arrow and a "\u2248" as two wavy strokes, for faces without them), its em size, its left edge and baseline
     measured from the bottom left corner, how far the line climbs over its length and how far it sags in the middle.
     px_per_mm: texture resolution (19 gives 2048 px across 108 mm). ink: RGB. seed: fixes every irregularity.
-    proof: optional JPEG of the ink on a paper colour. Returns dict(size=(w, h) px, line_ends_mm, ink_box_mm
-    [left, bottom, right, top], alpha_mean_in_ink)."""
+    proof: optional JPEG of the ink on a paper colour. flags: characters drawn with their marks added, "%" (drawn whole), "1" (a flag)
+    and "I" (drawn whole: straight stem, level symmetric serifs): in a face whose 1 and I are bare strokes they read as l; check digits at 100 %. Returns dict(size=(w, h) px, line_ends_mm,
+    ink_box_mm [left, bottom, right, top], alpha_mean_in_ink)."""
     r, path = random.Random(seed), font_file(font)
     w_px, h_px = int(round(size_mm[0] * px_per_mm)), int(round(size_mm[1] * px_per_mm))
     canvas = Image.new("L", (w_px, h_px), 0)
-    ends = [_letter_line(canvas, path, px_per_mm, size_mm[1], *row, r) for row in lines]
+    ends = [_letter_line(canvas, path, px_per_mm, size_mm[1], *row, r, flags=flags) for row in lines]
     a = np.asarray(canvas.filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32) / 255.0
     # eats into the edge of a stroke
     edge = (noise(a.shape, 3, seed + 10) - 0.5) * 0.30 + (noise(a.shape, 9, seed + 11) - 0.5) * 0.14

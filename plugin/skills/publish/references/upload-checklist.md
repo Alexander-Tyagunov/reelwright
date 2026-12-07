@@ -83,14 +83,18 @@ Write one line per field, with the value and a reason where one is needed.
 
 ### The AI-content question
 
-The upload form asks whether the video contains realistic altered or synthetic content: something a viewer could
-take for a real person, a real event or place, or a realistic-looking scene, or music as the main focus that was
-made with AI (checked 27 November 2026). Reason it out for this film, and write the reasoning into `settings.md`:
+The upload form's "AI use" question (under Show more; checked 7 December 2026) asks whether AI was used to make a
+real person appear to say or do something they didn't, alter footage of a real event or place, generate a
+realistic-looking scene that didn't actually occur, or create music that's the main focus of the video. AI voice
+narration that imitates nobody is not on that list, and neither is background music. Reason it out for this film,
+and write the reasoning into `settings.md`:
 
 - Could a viewer take any shot for a recording of something real that did not happen that way? A stylised or
   clearly animated film is a "No". Photographed puppets and models on a real set are a "No" too.
 - A film made with `handmade.md` so that it reads as photographed models is the doubtful case, not the clear "No": the set
-  does not exist, and a viewer who takes it for stop motion takes a synthetic scene for a recording. Say that in the
+  does not exist, and a viewer who takes it for stop motion takes a synthetic scene for a recording. Paper props that
+  move by themselves to explain an idea (letters fly, a box is blindfolded) are plainly animated: "No". The strawberry
+  explainer was published with "No" on that reasoning (7 December 2026). Say that in the
   reasoning, recommend "Yes" unless the film is plainly animated at a glance, and state in the description that nothing was
   photographed.
 - Does any shot show a real, identifiable person, or a real place or event made to look real? Then "Yes".
@@ -102,7 +106,8 @@ The owner makes the declaration; you give him the answer you recommend and why.
 
 ### End screen
 
-A Short gets none here (not checked on YouTube's pages; do not promise one). For a regular video, an end-screen element shows for at least 5 s within the last 5 to 20 s of the video (checked 27 November 2026).
+A Short has no end screen. It has a **Related video** instead (Studio, Video elements; checked 5 December 2026): set
+it to the long video the Short supports. For a regular video, an end-screen element shows for at least 5 s within the last 5 to 20 s of the video (checked 27 November 2026).
 If the film should carry one, its ending needs a quiet area held for 5 s or more (an outro hold). If the ending is
 too short or too busy, say so and recommend no end screen rather than covering the last image. A new channel has
 no other video to suggest yet.
