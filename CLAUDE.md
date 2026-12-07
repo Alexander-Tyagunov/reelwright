@@ -21,7 +21,7 @@ Node 24 or newer. TypeScript runs directly; there is no build step and no compil
 
 | Path | What |
 |---|---|
-| `plugin/skills/*/SKILL.md` | The nine skills. `film` is the main path (a film made in Blender), with `studio` (the owner's profile and look ledger) and `publish` (the publishing kit). `video` is the scene-library pipeline and the engine; `release-video`, `metrics-video`, `explainer-video`, `check-film` and `add-scene` are recipes on top of it. |
+| `plugin/skills/*/SKILL.md` | The eleven skills. `film` is the main path (a film made in Blender), with `studio` (the owner's profile and look ledger) and `publish` (the publishing kit). `video` is the scene-library pipeline and the engine; `release-video`, `metrics-video`, `explainer-video`, `check-film` and `add-scene` are recipes on top of it; `ink-doodle` and `watercolour-explainer` make drawn explainers. |
 | `plugin/agents/reel-*.md` | Eight agents, each pinned to a model tier. `reel-director`, `reel-animator`, `reel-critic` and `reel-builder` serve films; `reel-ingest`, `reel-runner`, `reel-reviewer` and `reel-auteur` serve both paths. |
 | `plugin/skills/video/scripts/` | The engine. `reel.ts` is the CLI entry. |
 | `plugin/skills/video/scripts/runtime/` | Browser code. DOM only, no Node APIs. |

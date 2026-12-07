@@ -20,7 +20,7 @@ changes the code.
     .claude-plugin/plugin.json, icon.png
     README.md, LICENSE
     agents/reel-*.md      eight agents
-    skills/<skill>/SKILL.md   nine skills; film, studio and publish have references/ of their own
+    skills/<skill>/SKILL.md   eleven skills; film, studio and publish have references/ of their own
     skills/video/       the engine lives inside this skill so every surface can reach it
       references/*.md
       blender/          reel_blender/ (Python library, same version as the plugin) and examples/paper_desk/ (an example film project)
@@ -132,7 +132,7 @@ no look and no project path. `examples/paper_desk/` shows one look module and on
 
 ## Skills, agents and the film path
 
-Nine skills. `film` is the main path and names the agent for each of its twelve steps; `studio` keeps the owner's profile and
+Eleven skills. `film` is the main path and names the agent for each of its twelve steps; `studio` keeps the owner's profile and
 look ledger, which `film` and `publish` read first; `publish` prepares the upload kit and never uploads. `video` holds the engine
 and the references the others read; `release-video`, `metrics-video`, `explainer-video`, `check-film` and `add-scene` are
 recipes on it. Eight agents, each pinned to a model tier (`references/model-routing.md`): `reel-director` (pitches, treatment,
