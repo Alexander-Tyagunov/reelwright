@@ -232,6 +232,9 @@ once a service is chosen. These are rough; the range test in stage 1 will correc
 - Sparse plates in the engine. Long narrated films render only changed poses (`reel_blender.holds`) and are
   assembled with ffmpeg today; `reel plate` and `reel assemble` should accept a plate with a change list, so
   labels, gates and the sound bed apply to those films too (`docs/LEARNINGS-film-4.md`).
+- Paper explainer props in `reel_blender`: a pressable keycap, a chat window, a stack of layers, a drawer cabinet, a
+  word die, a dial, a chip, a notebook, books (built for the Enter film in `films/enter/scripts/en_kit.py`,
+  `docs/LEARNINGS-film-5.md`), and loose lettering with the legibility floors built in.
 - Fonts beyond Latin and Cyrillic.
 - A way for a film to carry a vendored drawing library when it is worth it. WebGL is slow without a GPU.
 

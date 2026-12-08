@@ -229,6 +229,10 @@ Budget about 14 looks. Before rendering anything, read `tracks.sample_points` nu
 - Strips (`render_strip`, 6 frames): poses across an action: anticipation, the extreme, the landing, the settle;
   secondary motion trailing the right way; nobody hidden behind set pieces.
 
+- Text on paper props: loose lettering must sit above the card it is on (1.3 mm clears a window card plus an input
+  box); a handwriting font needs about 1.35x the size of a rounded sans to read the same, and at least 12.5 mm at a
+  0.46 m camera. Marks drawn over a prop (a cross, a circle) are props: hide them when the prop leaves.
+
 ## 9. Blender 5.x API notes
 - `Action.fcurves` is gone. Use `bpy_extras.anim_utils.action_ensure_channelbag_for_slot(action, slot)`; create
   the slot with `action.slots.new(id_type=idb.id_type, name=idb.name)`. `anim.py` wraps this.
@@ -433,5 +437,7 @@ between 0.05 and 0.95) before the check. Export tracks per format (`export_track
 Staging is per format too, and only the camera is inherited for you. Everything that enters, leaves or sits near a frame edge
 needs a position for each format: a strip carried in from outside a 16:9 frame over five poses starts inside the frame of a
 9:16 one and appears in one step. Branch on `sh.fmt` in the builder for entry points and for every prop near an edge, and
-draw one strip of the entries in the second format before its check. Run the three-pose check (`submit_check`) for each
+draw one strip of the entries in the second format before its check. For a Short over a flat lay, put the camera
+about 0.46 m up and aim it 5 cm above the middle of the story, so the story fills the top 55 % and captions and the
+Shorts interface share the bottom. Run the three-pose check (`submit_check`) for each
 format before its full render; the vertical one is not covered by the check of the wide one.

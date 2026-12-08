@@ -61,3 +61,13 @@ of cause.
 19. **Promote where the topic's audience already is,** in each place's native form: a 20 to 30 s clip with the idea in
     the post and the link in a comment (Reddit's rules first), a plain factual title on Hacker News, native video on
     X, Bluesky, Threads and LinkedIn, a Community post, and a card or end screen on the channel's strongest video.
+
+## Answering criticism (the channel's own comments, December 2026)
+20. **Answer the main criticism of the last video in the next one, early and without arguing:** name it, agree
+    where the viewers are right, and promise the explanation ("you're right, and by the end you'll see why"). Put the
+    timestamp of that part in the description. Replies to comments are the owner's.
+21. **The premise must be true on the day of publishing.** Check the claim against current models; prefer an open model
+    with a public card for the numbers, and mark illustrative numbers as illustrative in the description.
+22. **Say plainly what is AI** in the description (script help, voices) and what is made in Blender. A vague
+    "made by hand" invites "AI slop" comments; a clear line does not hurt and answers the question before it is asked.
+

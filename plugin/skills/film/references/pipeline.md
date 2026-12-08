@@ -145,6 +145,11 @@ film, because most of its poses are holds. Proven on the 5:24 strawberry explain
   `-frames:v holds.output_frames(...)`; join the shots with `-c copy`, then add the mixed sound with `-c:v copy`.
   Without the exact frame count every shot gains a frame and a 20-shot film drifts most of a second off its voice.
 - **Vertical.** The same builders take `fmt="9:16"` (`build_shot` and `submit`), with plates in `plates/<shot>@9x16/`.
+- **Or one set per shot** (`seq_off` 0, the 7:21 Enter explainer, `docs/LEARNINGS-film-5.md`): shared helpers put the
+  same props in the same places across cuts, and each shot can be rebuilt and re-rendered on its own. Review the
+  preview strips as contact sheets (four strips to an image).
+- **Natural dialogue gaps:** 0.22 s between speakers, 0.3 s for the same speaker, 0.4 s at a cut, 0.9 s at the end
+  of a chapter.
 
 ## 7. Render queue
 

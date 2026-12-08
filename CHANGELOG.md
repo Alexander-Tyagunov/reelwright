@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+From the 7:21 "press Enter on ChatGPT" explainer and its Short (`docs/LEARNINGS-film-5.md`).
+
+- **Answering criticism** (`youtube-performance.md`, rules 20 to 22): name the last video's main criticism early in the
+  next one and agree where viewers are right; the premise must be true on the day of publishing; say plainly what is AI.
+- **Paper text legibility** (`blender.md`, section 8): lettering above the card it sits on, handwriting at 1.35x and at
+  least 12.5 mm at a 0.46 m camera, marks hidden with the prop they mark; a camera for flat-lay Shorts (section 16).
+- **Long films** (`film/references/pipeline.md`): one set per shot as an alternative to sequence timelines, contact-sheet
+  previews, natural dialogue gaps.
+
 ## 0.3.0 (7 December 2026)
 
 Eleven skills now. From the SupportGuard films (a Short restage and a 10-minute dialogue explainer) and the strawberry
