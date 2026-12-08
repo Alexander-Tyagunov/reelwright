@@ -55,3 +55,25 @@ script answered both instead of arguing with them in the replies (the owner writ
   the long film (the Short keeps -21 / -12), loudness -14 LUFS.
 - Caption chunks of at most 42 characters for the long film (an SRT for upload) and 30 for the Short (burnt in);
   a chunk under 12 characters is merged into the one before, so no "seconds?" alone on screen.
+
+## The same day: a report explainer and three Shorts (WEF Future of Jobs Report 2027)
+The owner asked for a second film from a published report while the first one rendered. Built in the same session:
+a 6:13 main video and three 45 to 50 s Shorts, 70 voice lines (about 7,000 credits).
+- **A report film starts with the report's limits.** Line 7 says the numbers are large employers' expectations for
+  five years, "not a prophecy", and that small firms are not in it; the description repeats it under the numbers.
+- **One idea per Short, each a loop, each from a different part of the report:** the shrinking list (coders are on
+  it), 100 workers (1 in 7 get no training), the number one skill. Each Short is one continuous shot (one builder,
+  one camera) that ends in its opening layout: the question mark comes back, the coloured workers lift off, the
+  podium hides its card again.
+- **People as data.** A 10 x 10 grid of paper workers, recoloured by laying coloured workers over the plain ones,
+  carries "64 of 100 need training; 31, 19, 14" better than any bar.
+- **One render queue for two films.** `film.submit` queues into the registered film's own folder, and a second film's
+  runner would render at the same time as the first. `renderqueue.submit` into the first film's queue folder makes
+  one runner render both films in turn (`films/jobs/scripts/jb_tools.submit_shared`).
+- **Digits in captions.** The voice reads "fifteen hundred" and "twenty thirty-two"; captions now show "1,500" and
+  "2032" (a spoken-number table applied before chunking), which reads faster and matches the cards on screen.
+- **ffmpeg can hang** on `silenceremove,areverse,silenceremove,loudnorm` for one file in seventy. Trimming in numpy
+  (the first and last 10 ms window above -45 dB, plus 50 / 80 ms) and running only loudnorm in ffmpeg, with
+  `-nostdin` and a timeout on every call, never hung.
+- **Annotation lettering:** a handwritten note longer than about 16 characters does not fit the frame at a readable
+  size; set it in the rounded sans at 13 mm instead, and keep handwriting for one to three words.

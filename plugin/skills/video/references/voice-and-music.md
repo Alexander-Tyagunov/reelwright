@@ -182,3 +182,8 @@ Calm documentary underscore, instrumental only, 84 BPM, in D major. Felt piano a
 analog tape, close-mic'd, dry room. Start with just sparse piano, bring in a low string pad after thirty
 seconds. No drums, no lead melody, low in the mid range, leaves room for a voiceover. 3 minutes 30 seconds.
 ```
+
+## Captions show digits
+The narration spells numbers out for the voice ("fifteen hundred", "twenty thirty-two"); the captions should show
+digits ("1,500", "2032") so they read at a glance and match the numbers on screen. Convert with a table of the
+script's spoken numbers before cutting captions into chunks (`docs/LEARNINGS-film-5.md`).
