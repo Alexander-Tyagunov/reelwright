@@ -42,7 +42,7 @@ Checked against the submission guide and the pre-submission checklist on 23 Nove
 | No package launchers, no lockfile install in the plugin folder | None; dev tooling is at the repository root |
 | No credentials, no reading of environment credentials | None |
 | Images in the README | `plugin/docs/img/*.jpg` and `banner.png`, 1600 px wide at most; the film still and the channel art are renders made with the plugin itself |
-| Nine skills and eight agents | Skills carry `name` and `description` only; each agent pins `model` and `effort`; `reel-animator` has no `tools` line on purpose, because the Blender tool's prefix depends on the layout |
+| Eleven skills and eight agents | Skills carry `name` and `description` only; each agent pins `model` and `effort`; `reel-animator` has no `tools` line on purpose, because the Blender tool's prefix depends on the layout |
 | No hooks, no MCP servers | None |
 | Skill frontmatter is `name` and `description` | Yes, so the skills load in chat, Cowork and Claude Code |
 | No top-level `bin/` | None |

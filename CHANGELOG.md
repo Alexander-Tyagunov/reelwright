@@ -1,7 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (7 December 2026)
 
+Eleven skills now. From the SupportGuard films (a Short restage and a 10-minute dialogue explainer) and the strawberry
+explainer with its Short.
+
+- **New skill `ink-doodle`.** Pen-and-ink doodles drawn in code (`ink.py`, `ink_objects.py`, `ink_scene.py`): hatching,
+  stamped marks, characters, pages that fill up with lettering and arrows; a recognizable icon library (25 icons, with the
+  icon lab that teaches it) and a pre-drawn library of about 5,700 searchable entries used as reference under the house pen.
+- **New skill `watercolour-explainer`.** AI-painted sprite sheets turned into an animated explainer.
+- **Voice and music.** `video/references/voice-and-music.md`: ElevenLabs v4 narration rules (numbers, speed, whisper
+  check), two voices in conversation, choosing and mixing explainer music at least 20 dB under the voices, Google Lyria via
+  the Gemini API; `elevenlabs-mcp.md` with measured tool schemas and costs. `video/audio/build_bed.py` builds a music bed of
+  any length from an intro, a seamless loop and an outro.
+- **Doodle films and Shorts tooling.** `video/doodle/reel_doodle.py`, `qa_blank.py` (no empty page under a voice) and a
+  dialogue assembly example; `video/captions/burn_captions.py` for burnt-in Short captions.
+- **Teaching and staging rules.** `popular-education.md` (misconception-led dialogue, concrete first, teach-back); staging
+  truth (props face the character who uses them; over-the-shoulder inserts); every verdict on screen is a measured one.
+- **Proofs for the Python tools** (`npm run test:python`): ink engine, looped bed, empty-page check, captions, doodle
+  objects, held-pose assembly.
+- Learnings for films 2 and 3; known issues: a runaway audio mix that filled the disk, a transfer checksum defect, label limits.
 - **Long narrated films.** `reel_blender.holds` renders only the poses where something visible changes and assembles them with
   ffmpeg's concat demuxer at an exact frame count (without it every shot gained a frame and a 20-shot film drifted 0.7 s off its
   voice). `reel_blender.voice_timing` lays recorded lines out in shots: silencedetect pauses, whole-pose shot lengths, and
