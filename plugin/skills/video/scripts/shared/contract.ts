@@ -108,6 +108,8 @@ export interface FilmMeta {
   progress?: boolean;
   /** Text or an image path shown in the top right corner. */
   watermark?: string;
+  /** How `captions` are drawn: whole lines or word by word. */
+  captionStyle?: CaptionStyle;
   /** Seed for the per-scene random generator. Default 0. */
   seed?: number;
   /**
@@ -164,6 +166,14 @@ export interface SceneSpec {
   [field: string]: unknown;
 }
 
+/** One word of a caption and the moment the voice says it. */
+export interface CaptionWord {
+  /** The word as drawn: one space-separated part of the caption's text. */
+  text: string;
+  /** Film time in seconds at which the voice starts the word. */
+  at: number;
+}
+
 /** One subtitle line drawn over every scene. */
 export interface Caption {
   /** Start, in seconds from the start of the film. */
@@ -171,6 +181,32 @@ export interface Caption {
   /** Seconds on screen. */
   dur: number;
   text: string;
+  /**
+   * The words of `text` in order, with the time each is said. Needed when
+   * `meta.captionStyle.mode` is `karaoke`.
+   */
+  words?: CaptionWord[];
+}
+
+/** How captions are drawn. All fields are optional. */
+export interface CaptionStyle {
+  /**
+   * `plain`: the line appears whole. `karaoke`: each word changes to the
+   * highlight colour when it is said. Default `plain`.
+   */
+  mode?: 'plain' | 'karaoke';
+  /** CSS colour of a spoken word. Default: the brand accent. */
+  highlight?: string;
+  /**
+   * Seconds the colour takes to cross one word, from 0 to 1. 0 changes the
+   * whole word at once. Default 0.15.
+   */
+  sweep?: number;
+  /**
+   * True: spoken words stay highlighted. False: only the word being said is
+   * highlighted. Default true.
+   */
+  keep?: boolean;
 }
 
 /** The `film.json` document. */

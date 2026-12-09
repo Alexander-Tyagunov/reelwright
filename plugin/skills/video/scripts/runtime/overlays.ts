@@ -3,7 +3,9 @@
  * They draw above every scene and depend only on film time.
  */
 
+import type {ResolvedCaptionStyle} from '../shared/captions.ts';
 import type {Caption} from '../shared/contract.ts';
+import {createCaptionLine} from './captions.ts';
 import {h} from './dom.ts';
 import {round3} from './math.ts';
 import type {ResolvedMeta} from './types.ts';
@@ -26,10 +28,12 @@ const IMAGE_PATH = /\.(png|svg|jpe?g|webp)$/i;
  * Creates the overlays that the spec asks for.
  * @param meta Resolved meta: `progress` and `watermark` choose the overlays.
  * @param captions Subtitle lines, with times in film seconds.
+ * @param captionStyle How the captions are drawn.
  */
 export function createOverlays(
   meta: ResolvedMeta,
   captions: readonly Caption[],
+  captionStyle: ResolvedCaptionStyle,
 ): Overlays {
   const el = h('div', {id: 'rw-overlay'});
   const bar = meta.progress ? h('div', {class: 'rw-progress'}) : null;
@@ -42,10 +46,11 @@ export function createOverlays(
       : meta.watermark;
     el.append(h('div', {class: 'rw-watermark'}, mark));
   }
-  const cap = captions.length ? h('div', {class: 'rw-caption'}) : null;
+  const cap = captions.length
+    ? createCaptionLine(captions, captionStyle)
+    : null;
   if (cap) {
-    cap.dataset.rwText = '1';
-    el.append(cap);
+    el.append(cap.el);
   }
   return {
     el,
@@ -53,13 +58,7 @@ export function createOverlays(
       if (bar) {
         bar.style.transform = `scaleX(${round3(t / duration)})`;
       }
-      if (cap) {
-        const line = captions.find(c => t >= c.at && t < c.at + c.dur);
-        cap.style.visibility = line ? 'visible' : 'hidden';
-        if (line && cap.textContent !== line.text) {
-          cap.textContent = line.text;
-        }
-      }
+      cap?.update(t);
     },
   };
 }

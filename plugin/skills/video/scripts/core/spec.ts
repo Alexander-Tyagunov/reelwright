@@ -6,6 +6,7 @@ import {dirname, resolve} from 'node:path';
 import {sceneCues} from '../audio/scene-cues.ts';
 import {resolveSound} from '../audio/sound-spec.ts';
 import type {FilmSpec} from '../shared/contract.ts';
+import {checkCaptions} from './captions.ts';
 import {UserError} from './errors.ts';
 import {checkFps, checkSide} from './validate.ts';
 
@@ -56,7 +57,7 @@ export function loadSpec(path: string | undefined): LoadedSpec {
 
 /**
  * Checks `meta.width`, `meta.height`, `meta.fps` and `meta.sound` when they
- * are set, and the `cues` of every scene.
+ * are set, the `cues` of every scene, and the caption style and word times.
  */
 function checkMeta(film: FilmSpec): void {
   const meta: Record<string, unknown> = {...film.meta};
@@ -73,6 +74,7 @@ function checkMeta(film: FilmSpec): void {
   for (const [i, scene] of (film.scenes ?? []).entries()) {
     sceneCues(scene, i);
   }
+  checkCaptions(film);
 }
 
 /**

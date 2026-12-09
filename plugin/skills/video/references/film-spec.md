@@ -31,6 +31,7 @@ One JSON file describes a film. Paths inside it are relative to the folder that 
 | `loop` | false | Set true for a seamless loop: the last scene fades to the background so the final frame matches the first; the motion gate checks the seam. |
 | `progress` | false | Thin progress bar along the bottom. |
 | `watermark` | | Text or an image path shown in the top right corner. |
+| `captionStyle` | `{"mode": "plain"}` | How `captions` are drawn: whole lines, or word by word (`karaoke`); see "captions" below. |
 | `seed` | 0 | Changes the seeded randomness scenes may use. |
 | `sound` | false | Generated background sound. `true` or an object turns it on; see "sound" below. |
 
@@ -197,6 +198,38 @@ Optional subtitles, drawn over every scene:
 ```json
 "captions": [ { "at": 0.4, "dur": 3.1, "text": "Exports used to take three minutes." } ]
 ```
+
+Each line appears whole at `at` and stays for `dur` seconds. A project stylesheet may restyle `.rw-caption` (place,
+size, colours, outline); the layout gate measures the caption like any other text.
+
+**Karaoke captions.** With `"captionStyle": { "mode": "karaoke" }` in `meta`, each word of the line changes to the
+highlight colour at the moment the voice says it, so the eye follows the voice. Every caption then needs `words`: the
+words of `text` in order (split at spaces, punctuation kept) and the film time at which each is said.
+
+```json
+"meta": { "captionStyle": { "mode": "karaoke", "highlight": "#ffd43b", "sweep": 0.15, "keep": true } },
+"captions": [ { "at": 0.4, "dur": 2.2, "text": "Exports used to", "words": [
+  { "text": "Exports", "at": 0.48 }, { "text": "used", "at": 0.97 }, { "text": "to", "at": 1.21 } ] } ]
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `mode` | `"plain"` | `plain` or `karaoke`. |
+| `highlight` | brand `accent` | CSS colour of a spoken word. |
+| `sweep` | 0.15 | Seconds the colour takes to cross a word from left to right, 0 to 1; 0 changes the word at once. |
+| `keep` | true | Spoken words stay highlighted; `false` highlights only the word being said. |
+
+- Word times must rise and lie inside their caption; the spec loader names the caption and the word when they do not,
+  and refuses a karaoke caption without `words`.
+- Keep a karaoke line short: one line of 2 to 4 words (about 20 characters), so the
+  highlight is easy to follow. Break lines at punctuation and pauses, and do not end a line on "the", "to" or "in".
+- Word times come from the voice, not from the text: a text-to-speech service that returns timestamps with the
+  audio, or a forced aligner run on the narration with the text that was spoken. Align the spoken words ("eighty")
+  and give their times to the words on screen ("80"). Evenly spread times do not match a real voice.
+- The highlight is drawn over the word, so check its contrast against the caption background by eye: the layout gate
+  measures the caption's own text colour only.
+- Proof: a 60-second Short with karaoke captions over a light picture, white words with a dark outline turning
+  yellow (`docs/img/karaoke-captions.jpg` in the repository), approved by its owner on 9 December 2026.
 
 ## customScenes
 

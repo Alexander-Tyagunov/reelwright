@@ -5,6 +5,7 @@
  * state from an earlier frame.
  */
 
+import {resolveCaptionStyle} from '../shared/captions.ts';
 import type {Aspect, FilmInfo, FilmSpec} from '../shared/contract.ts';
 import type {FrameGeometry} from './context.ts';
 import {h} from './dom.ts';
@@ -240,7 +241,11 @@ export async function mount(
   await runPreloads(film);
   const scenes = buildScenes({film, meta, brand, geometry, stage, slots});
   const captions = film.captions ?? [];
-  const overlays = createOverlays(meta, captions);
+  const overlays = createOverlays(
+    meta,
+    captions,
+    resolveCaptionStyle(film.meta?.captionStyle),
+  );
   stage.append(overlays.el);
   await waitForImages(stage);
   const captionCount = captions.length;

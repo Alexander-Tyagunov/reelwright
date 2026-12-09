@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Karaoke captions.** `meta.captionStyle` chooses how `captions` are drawn: `plain` (the line appears whole, as
+  before) or `karaoke` (each word changes to the highlight colour when the voice says it). A karaoke caption carries
+  `words`, the time of each word; the colour sweeps across a word in `sweep` seconds (default 0.15), and `keep: false`
+  highlights only the word being said. The spec loader refuses a karaoke caption without word times, words that do not
+  spell the caption, and times that fall outside it or go backwards, and says how to fix each. The highlight is a pure
+  function of film time, so the render cache and the determinism gate work as before. Unit tests for the timing and the
+  checks; an end-to-end scenario renders stills and checks that a word is coloured only after it is said.
+
 ## 0.3.0 (7 December 2026)
 
 Eleven skills now. From the SupportGuard films (a Short restage and a 10-minute dialogue explainer) and the strawberry

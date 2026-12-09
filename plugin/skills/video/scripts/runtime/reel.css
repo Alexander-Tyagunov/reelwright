@@ -72,6 +72,10 @@ body.rw-render #rw-stage { transform: none !important; }
 .rw-caption { position: absolute; left: 50%; bottom: calc(var(--u) * (var(--safe) + 1)); transform: translateX(-50%); max-width: 82%;
   background: rgba(0, 0, 0, 0.72); color: #fff; font-size: calc(var(--u) * 3.3); font-weight: 560; line-height: 1.25; text-align: center;
   padding: calc(var(--u) * 1) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.2); visibility: hidden; text-wrap: balance; }
+/* karaoke captions: each word is a span; ::after paints the highlight from the left, as far as --rw-fill (0 to 1) */
+.rw-karaoke .rw-cw { position: relative; display: inline-block; }
+.rw-karaoke .rw-cw::after { content: attr(data-word); position: absolute; left: 0; top: 0; text-shadow: none;
+  color: var(--rw-highlight, var(--accent)); clip-path: inset(-25% calc((1 - var(--rw-fill, 0)) * 100%) -25% -10%); }
 
 /* live player (hidden in render mode) */
 #rw-player { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 10px 14px;
