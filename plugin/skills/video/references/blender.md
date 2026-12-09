@@ -220,7 +220,16 @@ photographed (`handmade.md`): there the lens and sensor faults are part of the p
 `photo.develop`, kept small, and the film adds none of its own. Leave calm, dark areas beside every tracked point.
 
 ## 8. What to check on previews
-Budget about 14 looks. Before rendering anything, read `tracks.sample_points` numbers for framing.
+Budget about 14 looks. Before rendering anything, run the shot lint and read `tracks.sample_points` numbers for framing.
+- **Lint first, look second** (`shot_lint.lint(scene, cam, poses)` on 8 poses spread over the shot, all camera-move
+  poses included). It is arithmetic, not taste: every text the camera sees must be inside the frame, not covered,
+  sharp for its size (blur under 30 % of the letter height; under 15 % is sharp) and, when the voice is about it, at
+  least 22 px tall per 1080; no near geometry softer than 14 px may cover more than 6 % of the frame. An error is
+  fixed before any render; a warning is judged on a still. The eye is for what arithmetic cannot see: mood, acting,
+  colour.
+- **Focus on what the voice is about.** List the card the line talks about in `in_focus` (or call
+  `shot_lint.fit_focus(sh)` after the build, which adds every prominent card in view), and let the f-number come from
+  the depths (`optics.fstop_for_span`), not from habit. A soft background is the miniature look; a soft card is a fault.
 - Stills (960x540): silhouette of each character against its background; three value groups (dark world, mid
   road, bright characters); nothing important clipped to white; hues still distinct after the view transform;
   depth layers (foreground blur, sharp subject, soft far); edges that look faceted or default.
@@ -268,8 +277,9 @@ Budget about 14 looks. Before rendering anything, read `tracks.sample_points` nu
 14. (Desk shot) `reload_all()` did not load modules added during the session; reload the package first (section 2).
 15. (Desk shot) Shot at f/5.6 with a 40 mm lens on a set 3-13 cm tall, focus following one puppet: the arch and
     lamps were soft, and grain 0.024 plus a 0.0009 fringe sat on top; the owner called it "distorted". At table-top
-    scale depth of field is millimetres. Use f/11-f/16 and place focus from `sample_points` depths (see handmade.md
-    section 5), and keep the finishing pass light; judge a still at 100%, not scaled down.
+    scale depth of field is millimetres. f/11-f/16 held at 0.55 m; it does not at 0.2 m (rule 38): compute the
+    f-number from the depths that must be sharp (`optics.fstop_for_span`, `shot_lint.fit_focus`), and keep the
+    finishing pass light; judge a still at 100%, not scaled down.
 16. (Desk shot) Judged sharpness by eye on half-size previews and measured edge energy with grain on: grain raises
     edge energy, so a noisy soft frame can out-score a clean sharp one. Compare after `MedianFilter(5)` as well.
 
@@ -347,6 +357,25 @@ Budget about 14 looks. Before rendering anything, read `tracks.sample_points` nu
 37. (Library) A seed key built from the shot id (`craft.rng(17, "scraps", sh.id)`) changes the offcuts when the shot is
     renamed or built under another id. Pass an explicit key when the same set must come out the same in two shots.
 
+38. (Jobs film, paper town) The f-number of rule 15 carried to a set seen from 0.15-0.4 m: at f/9 and 0.17 m about 1 cm
+    was sharp, so the data cards the voice read out were a third of a letter soft while the puppet in front was sharp
+    (the owner: "unclear what should be in focus"). Depth of field goes with distance squared. Put the cards in the
+    focus, compute the f-number (`fit_focus`, f/20-f/48 on this set), and lint (section 8).
+39. (Jobs film) Name boards on flat-roofed buildings sat behind the roof slab's 2 mm overhang: from below the roof line
+    every name lost its lower half in 40 shots. A board is the frontmost layer of its facade and clears the slab
+    (`by = -d/2 - overhang - 0.8 mm`); the lint's ray casts find any text with something in front of it.
+40. (Jobs film) Over-the-shoulder framing on a table-top is a blob, not depth: Pip 7 cm from a 40 mm lens at f/9 was a
+    68 px blur over 16 % of the frame, and a wall 3 cm from the lens went black. Keep near geometry out of the lower
+    two thirds of the frame or let it be small at the edge; the lint's foreground grid measures it.
+41. (Jobs film) A data card stood in front of a building's name board, and a tree in front of a headline card: two
+    readable things fought for one place. One readable thing per place on screen; move the card, or cheat the dressing
+    away for that shot (hide the tree, blank the board), as a set crew clears a shot.
+42. (Jobs film) Continuity is geometry too: the 180-degree rule is the sign of a 2D cross product (line between the two
+    characters x camera), screen order is their projected x, a jump cut is two consecutive views of the same subject
+    under 30 degrees apart with under 20 % change of size. `shot_lint.continuity` checks a sequence's cuts; `figures`
+    checks puppets for sinking into the table, passing through each other and moving more than 4 % of the frame
+    in one pose (strobing at 12 poses a second).
+
 ## 11. Labels
 A label follows a track point, and the holds gate fails a label that moves faster than 6% of the short side per
 second. Characters that hop make the point bob. Put each track empty above the highest point of the character's
@@ -405,6 +434,16 @@ rest is Pillow, for the files of a channel or a thumbnail: `circle_sheet(src, ou
 and 24 px on dark and on white; `banner_crops(src, out_dir)` writes the centre crops a phone (1546 x 423) and a desktop
 (2560 x 423) show; `watermark_cut(src, out, size, shape)` cuts a watermark transparent outside one shape. A still at full
 size goes through the queue with a job of its own, like a plate frame.
+
+## 14b. `shot_lint.py` and `optics.py`: arithmetic before any render
+- `lint(scene, cam, poses, texts=None)` -> `{ok, errors, warnings, issues}`; an issue names the thing, the kind
+  (`cut_by_frame`, `occluded`, `out_of_focus`, `soft`, `near_edge`, `soft_sign`, `soft_foreground`), the poses and the
+  worst detail ("67% behind JT_tree_373"). Mark set dressing text `ob["rw_role"] = "sign"`: a soft sign far behind the
+  subject is a warning, a soft card is an error.
+- `fit_focus(sh, max_blur_px=1.6, max_fstop=48)` after `build_shot`: focus and one f-number that hold the in-focus
+  points and every prominent card in view sharp. `needed` above `max_fstop` means the shot spans too much depth.
+- `figures(scene, cam, poses, cast)`, `facts(...)`, `continuity(shots)`: puppets and cuts (rule 42).
+- `optics.py`: `blur_m`, `blur_px`, `fstop_for`, `focus_between`, `fstop_for_span` (thin lens; no Blender).
 
 ## 15. `checks.py`: measure before and after a full render
 Pillow and numpy, run in the workspace on files staged from the Blender machine. `edge_energy(img, box)` is sharpness

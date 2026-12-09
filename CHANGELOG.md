@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Shot lint (Blender films).** `reel_blender.shot_lint` checks a shot from the scene before any render, with the
+  pinhole projection, ray casts and the thin-lens blur circle: every text in view must be inside the frame, uncovered,
+  sharp for its size and large enough to read, and nothing soft near the lens may cover the picture. `fit_focus` sets
+  focus and f-stop from the depths of the subjects and prominent cards. `figures` and `continuity` check puppets
+  (sinking, passing through each other, strobing) and cuts (180-degree line, screen order, 30-degree / 20 % jump
+  cuts). `optics.py` holds the lens arithmetic, with unit tests. From the jobs explainer, whose published cut had
+  unreadable signs and soft cards in 94 of 106 shots (docs/KNOWN-ISSUES.md, references/blender.md rules 38-42).
+
 - **Karaoke captions.** `meta.captionStyle` chooses how `captions` are drawn: `plain` (the line appears whole, as
   before) or `karaoke` (each word changes to the highlight colour when the voice says it). A karaoke caption carries
   `words`, the time of each word; the colour sweeps across a word in `sweep` seconds (default 0.15), and `keep: false`

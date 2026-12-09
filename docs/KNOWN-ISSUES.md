@@ -281,6 +281,35 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 - **Check:** `diff -rq plugin/skills/video/blender/reel_blender <films>/lib/reel_blender -x __pycache__` prints
   nothing. A `reel doctor` check is on the later list in `docs/LEARNINGS-film-2.md`.
 
+### Signs and cards a viewer cannot read, and soft blobs in front of the lens
+
+- **Symptom:** the jobs explainer (paper town, published 9 December 2026) was flagged on nine moments by the owner:
+  building names with their bottom cut off, data cards ("POPULATION +22M", "TRADE +16M") soft while a puppet behind
+  them was sharp, a card cut by the frame edge, a tree in front of a headline card, a data card stuck over a building's
+  name, and a puppet or a wall a few centimetres from the lens filling a sixth of the frame as a blur. The lint
+  (below) then found the same faults in 94 of 106 shots: 101 hidden texts, 97 texts out of focus, 47 soft
+  foregrounds, 38 texts cut by the frame.
+- **Causes:**
+  1. *Scale-blind f-number.* Rule 15 in references/blender.md said "f/11-f/16" for a desk set seen from 0.55 m. The
+     town was seen from 0.15-0.4 m, and depth of field shrinks with the square of the distance: f/9 at 0.17 m held
+     about 1 cm sharp, so a card 4 cm behind the focus blurred by a third of its letter height.
+  2. *Focus followed the character, not the information.* Each shot's `in_focus` named one puppet; nothing in the
+     plan said which text the voice is about, so nothing kept it sharp.
+  3. *Name boards behind the roof.* `building()` put the board 0.8 mm in front of the wall while a flat roof's slab
+     overhangs 2 mm: from a camera below the roof line the slab covered the lower half of every letter.
+  4. *Blocking checked by eye on six-pose strips at preview size.* A 5 % strip thumbnail hides a cut letter and makes
+     a foreground blur look like depth.
+- **Fix:** `reel_blender.shot_lint` (analytic, no render): per pose every text object is projected (pinhole) for
+  frame and size, ray-cast from the lens for anything in front of it, and given its blur circle (thin lens,
+  `optics.py`); a 32 x 18 ray grid finds near geometry softer than 14 px covering more than 6 % of the frame.
+  `fit_focus` sets focus to the harmonic mean of the nearest and farthest subject *and prominent card* and the f-number
+  from `optics.fstop_for` (Blender has no diffraction; cap 48). Boards are the frontmost layer of a facade and sit
+  above a flat roof. A film can then "cheat the set" (hide a tree or blank a half-hidden board for one shot) and
+  search small orbit / dolly / raise moves of a locked camera, keeping the move with the fewest errors (the jobs
+  film's `jt_tools.solve`).
+- **Check:** `shot_lint.lint()` reports `ok: true` (no errors) on sampled poses of every shot before it is queued;
+  `tests/python/test_optics.py` proves the arithmetic, including this film's numbers.
+
 ### A director's budget fitted the owner's cap only on paper
 
 - **Symptom:** the treatment's token budget summed to just under the owner's cap; the treatment step alone then
