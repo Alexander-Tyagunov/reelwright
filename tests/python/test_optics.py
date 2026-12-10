@@ -37,5 +37,38 @@ class Optics(unittest.TestCase):
         self.assertGreater(O.fstop_for(0.04, 0.17, 0.21, 2.0, 36.0, 1920), 60.0)
 
 
+
+class FocusSubjects(unittest.TestCase):
+    """Which depths the focus fit holds (shot_lint.fit_focus calls optics.focus_depths per pose)."""
+
+    def test_off_screen_subject_does_not_set_focus(self):
+        # jobs film W02d: Pip 2 cm behind the lens was the focus subject, so the set 0.3-0.5 m away rendered soft
+        ds = O.focus_depths([(-0.02, 0.5, 0.5)], looked_at=[0.3, 0.5])
+        self.assertEqual(ds, [0.3, 0.5])
+        s = O.focus_between(min(ds), max(ds))
+        self.assertTrue(0.3 <= s <= 0.5)
+
+    def test_subject_beside_the_frame_does_not_count(self):
+        self.assertEqual(O.focus_depths([(0.2, 1.3, 0.5), (0.2, 0.5, -0.1)], looked_at=[0.4]), [0.4])
+
+    def test_subject_in_frame_counts_and_skips_the_ray_grid(self):
+        called = []
+        ds = O.focus_depths([(0.18, 0.0, 1.0), (0.05, 2.0, 0.5)], [0.24], lambda: called.append(1) or [9.0])
+        self.assertEqual(ds, [0.18, 0.24])
+        self.assertEqual(called, [])
+
+    def test_prominent_card_holds_focus_without_a_subject(self):
+        self.assertEqual(O.focus_depths([(0.1, 1.5, 0.5)], [0.22], [0.9]), [0.22])
+
+    def test_nothing_in_frame_and_no_grid_falls_back_to_half_a_metre(self):
+        self.assertEqual(O.focus_depths([], looked_at=lambda: []), [0.5])
+
+    def test_nothing_sharp_threshold(self):
+        # an all-soft frame (W02d ~0 %) fails; a good wide with a small figure (W01a/W01b ~2 %) passes; 4 % misfired
+        self.assertTrue(O.nothing_sharp(0.0))
+        self.assertTrue(O.nothing_sharp(0.014))
+        self.assertFalse(O.nothing_sharp(0.02))
+
+
 if __name__ == "__main__":
     unittest.main()

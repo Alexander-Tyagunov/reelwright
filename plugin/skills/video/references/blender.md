@@ -452,7 +452,10 @@ size goes through the queue with a job of its own, like a plate frame.
 - `fit_focus(sh, max_blur_px=1.6, max_fstop=48)` after `build_shot`: focus and one f-number that hold the in-focus
   points and every prominent card in view sharp. `needed` above `max_fstop` means the shot spans too much depth.
 - `figures(scene, cam, poses, cast)`, `facts(...)`, `continuity(shots)`: puppets and cuts (rule 42).
-- `optics.py`: `blur_m`, `blur_px`, `fstop_for`, `focus_between`, `fstop_for_span` (thin lens; no Blender).
+- `optics.py`: `blur_m`, `blur_px`, `fstop_for`, `focus_between`, `fstop_for_span` (thin lens; no Blender), and
+  the focus rules `fit_focus` and `lint` run on: `in_frame`, `focus_depths` (a subject counts only in front of the lens
+  and inside the frame; with none, prominent cards; with neither, what the frame shows) and `nothing_sharp` (under
+  1.5 % of the frame sharp). Change the rules there, where `tests/python/test_optics.py` proves them.
 
 ## 15. `checks.py`: measure before and after a full render
 Pillow and numpy, run in the workspace on files staged from the Blender machine. `edge_energy(img, box)` is sharpness

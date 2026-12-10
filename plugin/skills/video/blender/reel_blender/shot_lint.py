@@ -29,7 +29,7 @@ EDGE = 0.025             # safe margin, share of the frame
 FG_SHARE = 0.06          # share of the frame a soft near object may cover
 FG_BLUR_PX = 14.0        # a near object at least this soft is a blob, not a shape
 SHARP_PX = 3.0           # a surface this sharp or sharper gives the eye somewhere to land
-SHARP_SHARE = 0.015      # share of the frame that must be that sharp (a small figure in a wide shot is ~1-3 %)
+SHARP_SHARE = O.SHARP_SHARE  # share of the frame that must be that sharp (optics.nothing_sharp)
 
 
 def _hidden(ob, dg):
@@ -263,7 +263,7 @@ def lint(scene=None, cam=None, poses=None, texts=None):
                     sev = "warn"
                 add('text "%s"' % st["text"], kind, sev, q, det, ob.name)
         share, who, crisp = _foreground(scene, dg, cam)
-        if crisp < SHARP_SHARE:
+        if O.nothing_sharp(crisp, SHARP_SHARE):
             add("frame", "nothing_sharp", "error", q,
                 "%.1f%% of the frame within %.0f px of focus" % (100 * crisp, SHARP_PX))
         if share > FG_SHARE:
@@ -318,22 +318,20 @@ def fit_focus(sh, max_blur_px=1.6, max_fstop=48.0, poses=None):
         dg = bpy.context.evaluated_depsgraph_get()
         mw = cam.matrix_world
         fwd = mw.to_quaternion() @ fwdv
-        ds = []
-        for n in names:  # a subject counts only while it is on screen
+        subj, tds = [], []
+        for n in names:  # a subject counts only while it is on screen (optics.focus_depths)
             w = sh.points[n].matrix_world.translation
             sp = world_to_camera_view(scene, cam, w)
-            d = (w - mw.translation).dot(fwd)
-            if d > 0.01 and 0.0 <= sp.x <= 1.0 and 0.0 <= sp.y <= 1.0:
-                ds.append(d)
+            subj.append(((w - mw.translation).dot(fwd), sp.x, sp.y))
         if q in sample:
             for ob in texts:
                 st = _text_state(scene, dg, cam, ob)
                 if (st and st["role"] != "sign" and st["h_px"] / k >= PROMINENT_PX and st["occluded"] < 0.5
                         and st["in_frame"] > 0.5):
-                    ds.append(st["depth"])
-        ds = ds or _looked_at(scene, dg, cam)
+                    tds.append(st["depth"])
+        ds = O.focus_depths(subj, tds, lambda: _looked_at(scene, dg, cam))
         lo, hi = min(ds), max(ds)
-        s = 2.0 * lo * hi / (lo + hi)
+        s = O.focus_between(lo, hi)
         focus.append(s)
         need = max([need] + [fstop_for(scene, cam, d, s, max_blur_px * k) for d in (lo, hi)])
     sm = [sum(focus[max(0, i - 1):i + 2]) / len(focus[max(0, i - 1):i + 2]) for i in range(len(focus))]

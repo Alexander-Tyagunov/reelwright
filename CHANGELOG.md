@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Focus follows what is on screen** (jobs film, second pass). `fit_focus` counted a focus subject that was off
+  screen, so a shot (W02d) focused on Pip 2 cm behind the lens and rendered soft from edge to edge. A subject now
+  counts only while it is in front of the lens and inside the frame; with none, prominent cards hold the focus; with
+  neither, what the frame shows (20th to 80th percentile of a ray grid). `lint` fails a frame with under 1.5 % of it
+  sharp (`nothing_sharp`; 4 % misfired on good wides with a small figure). The rules live in `optics.py`
+  (`in_frame`, `focus_depths`, `nothing_sharp`) with regression tests, and `shot_lint` calls them; checked in Blender on
+  W02d and W01a, where the fit matches the shipped render. A sign partly behind someone is a warning, one cut by its
+  own building an error, and name boards are never blanked to clear a lint error (blender.md rules 43-44).
+
 ## 0.5.0 (10 December 2026)
 
 - **The layout gate reads text outlines** (issue #4). A stroke (`-webkit-text-stroke`) or a `text-shadow` halo around

@@ -36,3 +36,33 @@ def fstop_for_span(f, near, far, max_blur_px, sensor_mm, px):
     """Focus and smallest f-number that hold everything from `near` to `far` within max_blur_px."""
     s = focus_between(near, far)
     return s, max(fstop_for(f, s, near, max_blur_px, sensor_mm, px), fstop_for(f, s, far, max_blur_px, sensor_mm, px))
+
+
+SHARP_SHARE = 0.015  # share of the frame that must sit within the sharp limit (a small figure in a wide shot is ~1-3 %)
+
+
+def in_frame(depth, sx, sy, min_depth=0.01):
+    """True when a point at camera depth `depth` (m) and normalised view position (sx, sy) is in front of the lens
+    and inside the frame. A point behind the lens or beside the frame is no focus subject."""
+    return depth > min_depth and 0.0 <= sx <= 1.0 and 0.0 <= sy <= 1.0
+
+
+def focus_depths(subjects, texts=(), looked_at=None):
+    """Depths the focus must hold at one pose. `subjects` are (depth, sx, sy) of the plan's in-focus points; one
+    counts only while in frame. `texts` are depths of prominent readable cards in view. With nothing left the focus
+    holds what the frame shows (`looked_at`: depths, or a function returning them, called only then; e.g. the 20th
+    and 80th percentile of a ray grid), else 0.5 m.
+    Jobs film W02d: Pip 2 cm behind the lens set the focus and the whole shot rendered soft."""
+    ds = [d for d, sx, sy in subjects if in_frame(d, sx, sy)] + [d for d in texts if d > 0.01]
+    if ds:
+        return ds
+    if callable(looked_at):
+        looked_at = looked_at()
+    return list(looked_at or [0.5])
+
+
+def nothing_sharp(sharp_share, limit=SHARP_SHARE):
+    """True when too little of the frame is sharp for the eye to land anywhere. 4 % flagged good wides (W01a/W01b,
+    a small figure is ~2 %); 1.5 % catches an all-soft frame (W02d measured ~0 %)."""
+    return sharp_share < limit
+
