@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 (10 December 2026)
+
+- **The layout gate reads text outlines** (issue #4). A stroke (`-webkit-text-stroke`) or a `text-shadow` halo around
+  every side gives the reader a second edge: contrast is now max(fill:bg, min(fill:outline, outline:bg)), so white
+  captions with a dark outline over a light picture pass where they failed at 1.06:1. A stroke thick enough to cover
+  most of the fill (75 % of the stem width) is judged by its own colour and warns, so a dark outline that swallows white
+  letters on a dark picture fails where it passed at 16.6:1. A one-sided drop shadow is not a ring. The layout report
+  carries each text's weight, stroke and shadow; failure messages give all three ratios (`qa/outline.ts`,
+  references/qa-gates.md "Outlined text"). Unit tests for both cases of the issue, shadows and hairlines; two
+  end-to-end scenarios with outlined captions, one that must pass and one that must fail.
+- **`npm run check` finishes again.** Biome hung on the ink-doodle icon library (a 3.4 MB generated JSON), so the lint
+  step never ended; the library folder and the icon lab's ledger are machine-written data and are now outside the lint,
+  and the watercolour example spec is formatted.
+
 ## 0.4.0 (10 December 2026)
 
 From the jobs explainer (paper town) and a contributor's captions.

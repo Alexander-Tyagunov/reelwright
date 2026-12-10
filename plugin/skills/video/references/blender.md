@@ -7,7 +7,7 @@ module, a three-shot plan; it is not a house style). A film of many shots on one
 shot with `film.py` (section 12) and keeps one module per sequence.
 When a shot must read as made by a person and not as a clean render, read `handmade.md` as well.
 The library carries the plugin's version: `reel_blender.__version__` equals `version` in `.claude-plugin/plugin.json`
-(0.4.0 at this writing), so a session can check that the copy on the Blender machine is the plugin's (section 2).
+(0.5.0 at this writing), so a session can check that the copy on the Blender machine is the plugin's (section 2).
 
 ## 1. Connection check (first call, always)
 Load in one ToolSearch call the tool whose name ends in `execute_blender_code` (its prefix depends on the layout; section 2
