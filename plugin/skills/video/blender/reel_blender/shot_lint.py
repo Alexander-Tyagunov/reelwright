@@ -28,6 +28,8 @@ OCCLUDED = 0.10          # share of a text's samples hidden behind something nea
 EDGE = 0.025             # safe margin, share of the frame
 FG_SHARE = 0.06          # share of the frame a soft near object may cover
 FG_BLUR_PX = 14.0        # a near object at least this soft is a blob, not a shape
+SHARP_PX = 3.0           # a surface this sharp or sharper gives the eye somewhere to land
+SHARP_SHARE = 0.015      # share of the frame that must be that sharp (a small figure in a wide shot is ~1-3 %)
 
 
 def _hidden(ob, dg):
@@ -151,7 +153,7 @@ def _text_state(scene, dg, cam, ob):
     n_in = sum(inside)
     depth = sum(q.z for q in proj) / len(proj)
     bl = blur_px(scene, cam, depth)
-    return {"name": ob.name, "text": (getattr(ob.data, "body", "") or ob.name).replace("\n", " / "), "h_px": hpx,
+    return {"name": ob.name, "owner": owner(ob).name, "text": (getattr(ob.data, "body", "") or ob.name).replace("\n", " / "), "h_px": hpx,
             "in_frame": n_in / len(pts), "occluded": hidden / max(1, n_in), "blockers": blockers,
             "blur_px": bl, "blur_ratio": bl / max(hpx, 1e-6), "depth": depth,
             "edge": min(min(xs), 1 - max(xs), min(ys), 1 - max(ys)), "role": role(ob)}
@@ -168,7 +170,10 @@ def _text_problems(st, k):
         out.append(("cut_by_frame", "error" if big else "warn", "%.0f%% inside" % (100 * st["in_frame"])))
     if OCCLUDED <= st["occluded"] < 0.98:
         who = sorted(st["blockers"], key=lambda n: -st["blockers"][n])[:2]
-        out.append(("occluded", "error", "%.0f%% behind %s" % (100 * st["occluded"], ", ".join(who))))
+        # a name board partly behind someone standing in front is depth; cut by its own building it is a fault
+        own = st["role"] == "sign" and st.get("owner") in st["blockers"]
+        sev = "error" if st["role"] != "sign" or own else "warn"
+        out.append(("occluded", sev, "%.0f%% behind %s" % (100 * st["occluded"], ", ".join(who))))
     if st["occluded"] >= 0.98:
         return out
     if h >= PROMINENT_PX and st["role"] == "sign":
@@ -185,7 +190,8 @@ def _text_problems(st, k):
 
 
 def _foreground(scene, dg, cam, nx=32, ny=18):
-    """Share of the frame covered by near, very soft geometry, and the objects that make it."""
+    """Share of the frame covered by near, very soft geometry, the objects that make it, and the share of the frame
+    that is sharp (blur circle within SHARP_PX): with almost none sharp the eye has nowhere to land."""
     mw = cam.matrix_world
     cp = mw.translation
     fwd = mw.to_quaternion() @ Vector((0.0, 0.0, -1.0))
@@ -193,7 +199,7 @@ def _foreground(scene, dg, cam, nx=32, ny=18):
     tr, br, bl, tl = fr
     focus = _focus_distance(cam)
     k = _scale(scene)
-    cnt, who = 0, {}
+    cnt, who, sharp = 0, {}, 0
     for j in range(ny):
         for i in range(nx):
             u, v = (i + 0.5) / nx, (j + 0.5) / ny
@@ -201,14 +207,18 @@ def _foreground(scene, dg, cam, nx=32, ny=18):
             bot = bl.lerp(br, u)
             p = top.lerp(bot, v)
             ok, loc, nrm, _i, ob, _m = scene.ray_cast(dg, cp, (p - cp).normalized(), distance=100.0)
-            if not ok or nrm.z > 0.85:  # the table top under the lens going soft is the miniature look, not a blob
+            if not ok:
                 continue
             depth = (loc - cp).dot(fwd)
-            if depth < 0.7 * focus and blur_px(scene, cam, depth) / k > FG_BLUR_PX:
+            b = blur_px(scene, cam, depth) / k
+            sharp += b <= SHARP_PX
+            if nrm.z > 0.85:  # the table top under the lens going soft is the miniature look, not a blob
+                continue
+            if depth < 0.7 * focus and b > FG_BLUR_PX:
                 cnt += 1
                 name = owner(ob.original if hasattr(ob, "original") else ob).name
                 who[name] = who.get(name, 0) + 1
-    return cnt / float(nx * ny), who
+    return cnt / float(nx * ny), who, sharp / float(nx * ny)
 
 
 def _camera_moving(scene, cam, q):
@@ -252,7 +262,10 @@ def lint(scene=None, cam=None, poses=None, texts=None):
                 if moving and kind == "cut_by_frame":  # a card entering or leaving a moving frame is a reveal
                     sev = "warn"
                 add('text "%s"' % st["text"], kind, sev, q, det, ob.name)
-        share, who = _foreground(scene, dg, cam)
+        share, who, crisp = _foreground(scene, dg, cam)
+        if crisp < SHARP_SHARE:
+            add("frame", "nothing_sharp", "error", q,
+                "%.1f%% of the frame within %.0f px of focus" % (100 * crisp, SHARP_PX))
         if share > FG_SHARE:
             top = sorted(who, key=lambda n: -who[n])[:3]
             add("foreground " + ", ".join(top), "soft_foreground", "error", q, "%.0f%% of the frame" % (100 * share))
@@ -260,6 +273,27 @@ def lint(scene=None, cam=None, poses=None, texts=None):
     out = sorted(issues.values(), key=lambda e: (e["severity"] != "error", e["what"]))
     ne = sum(1 for e in out if e["severity"] == "error")
     return {"ok": ne == 0, "errors": ne, "warnings": len(out) - ne, "issues": out}
+
+
+def _looked_at(scene, dg, cam):
+    """Depths (m) of what the frame shows when no subject is on screen: the 20th and 80th percentile of a 16 x 9 ray
+    grid's hits on upright surfaces (the table top under the lens may stay soft)."""
+    mw = cam.matrix_world
+    cp = mw.translation
+    fwd = mw.to_quaternion() @ Vector((0.0, 0.0, -1.0))
+    tr, br, bl, tl = [mw @ v for v in cam.data.view_frame(scene=scene)]
+    ds = []
+    for j in range(9):
+        for i in range(16):
+            u, v = (i + 0.5) / 16.0, (j + 0.5) / 9.0
+            p = tl.lerp(tr, u).lerp(bl.lerp(br, u), v)
+            ok, loc, nrm, _i, _o, _m = scene.ray_cast(dg, cp, (p - cp).normalized(), distance=100.0)
+            if ok and nrm.z <= 0.85:
+                ds.append((loc - cp).dot(fwd))
+    if not ds:
+        return [0.5]
+    ds.sort()
+    return [ds[int(0.2 * (len(ds) - 1))], ds[int(0.8 * (len(ds) - 1))]]
 
 
 def fit_focus(sh, max_blur_px=1.6, max_fstop=48.0, poses=None):
@@ -285,9 +319,11 @@ def fit_focus(sh, max_blur_px=1.6, max_fstop=48.0, poses=None):
         mw = cam.matrix_world
         fwd = mw.to_quaternion() @ fwdv
         ds = []
-        for n in names:
-            d = (sh.points[n].matrix_world.translation - mw.translation).dot(fwd)
-            if d > 0.01:
+        for n in names:  # a subject counts only while it is on screen
+            w = sh.points[n].matrix_world.translation
+            sp = world_to_camera_view(scene, cam, w)
+            d = (w - mw.translation).dot(fwd)
+            if d > 0.01 and 0.0 <= sp.x <= 1.0 and 0.0 <= sp.y <= 1.0:
                 ds.append(d)
         if q in sample:
             for ob in texts:
@@ -295,7 +331,7 @@ def fit_focus(sh, max_blur_px=1.6, max_fstop=48.0, poses=None):
                 if (st and st["role"] != "sign" and st["h_px"] / k >= PROMINENT_PX and st["occluded"] < 0.5
                         and st["in_frame"] > 0.5):
                     ds.append(st["depth"])
-        ds = ds or [focus[-1] if focus else 0.5]
+        ds = ds or _looked_at(scene, dg, cam)
         lo, hi = min(ds), max(ds)
         s = 2.0 * lo * hi / (lo + hi)
         focus.append(s)

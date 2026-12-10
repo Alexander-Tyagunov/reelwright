@@ -310,6 +310,20 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 - **Check:** `shot_lint.lint()` reports `ok: true` (no errors) on sampled poses of every shot before it is queued;
   `tests/python/test_optics.py` proves the arithmetic, including this film's numbers.
 
+### The first lint-directed render blurred a whole shot and blanked name boards
+
+- **Symptom:** after the shot lint fixed the nine flagged moments, the re-render showed one town shot entirely out of
+  focus (0:27) and a building whose name board was empty in one cut and lettered in the next (2:25); 37 shots had a
+  blanked board.
+- **Causes:** `fit_focus` used the plan's focus subject even when it was off screen (2 cm behind the lens), and no check
+  looked at the picture as a whole when no text was in view. The film's auto-cheat blanked any name board a figure
+  stood in front of.
+- **Fix:** focus subjects count only in frame, with a fallback to what the frame shows; lint `nothing_sharp`
+  (under 1.5 % of the frame within 3 px of focus); a board behind a figure is a warning, never a cheat. Verified on the
+  broken shot (0.0 % sharp, caught) and on a wide and a close-up shot that read well (pass).
+- **Check:** compare rendered frames before and after against the published cut at the flagged times and at random
+  times; never trust the lint alone for a regression it has no rule for.
+
 ### A director's budget fitted the owner's cap only on paper
 
 - **Symptom:** the treatment's token budget summed to just under the owner's cap; the treatment step alone then

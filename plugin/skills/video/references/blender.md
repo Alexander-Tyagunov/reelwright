@@ -375,6 +375,15 @@ Budget about 14 looks. Before rendering anything, run the shot lint and read `tr
     under 30 degrees apart with under 20 % change of size. `shot_lint.continuity` checks a sequence's cuts; `figures`
     checks puppets for sinking into the table, passing through each other and moving more than 4 % of the frame
     in one pose (strobing at 12 poses a second).
+43. (Jobs film, second pass) The focus fit counted a subject that was off screen: Pip 2 cm behind the lens set the focus
+    at 0.019 m and a whole town shot rendered as blur, while every text check passed (no text was in view). A subject
+    counts for focus only while it is in frame; with none in frame `fit_focus` holds what the frame shows (20th to
+    80th percentile of upright surfaces). The lint now fails a pose where under 1.5 % of the frame is within 3 px of
+    focus ("nothing_sharp").
+44. (Jobs film, second pass) Never blank a building's name board to clear a lint error: the same building then shows its
+    name in one cut and an empty board in the next (the owner: "inconsistent signs"). A board partly behind someone
+    standing in front is depth (a warning); only a board cut by its own building is an error. Move the card that covers
+    it instead (the jobs film's percentage cards now sit on their own bars, below the boards).
 
 ## 11. Labels
 A label follows a track point, and the holds gate fails a label that moves faster than 6% of the short side per
