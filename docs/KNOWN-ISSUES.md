@@ -321,6 +321,15 @@ solve a new one, add it: symptom, cause, fix, and how to tell it is fixed.
 
 ## Packaging
 
+### `npm run lint` never finishes
+
+- **Symptom:** `npm run check` stops at the lint step with no output and Biome at full CPU, for as long as you wait.
+- **Cause:** `biome.json` included every JSON file under `plugin/`, and Biome does not finish on the ink-doodle icon
+  library (`library/tabler.json`, 3.4 MB of generated paths).
+- **Fix:** machine-written data stays out of the lint: `!plugin/skills/ink-doodle/library` and the icon lab's
+  `icons_ledger.json` in `biome.json` `files.includes`. Exclude new generated data the same way.
+- **Check:** `npm run lint` finishes in under a second.
+
 ### `npm run check` fails with tsconfig option errors on a fresh clone
 
 - **Symptom:** `error TS6046: Argument for '--lib' option must be ...` and `Unknown compiler option

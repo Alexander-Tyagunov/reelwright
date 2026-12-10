@@ -6,6 +6,7 @@
 import type {LayoutItem} from '../shared/contract.ts';
 import {contrastLevel, contrastRatio, parseColor} from './contrast.ts';
 import {quoted, r2} from './labels.ts';
+import {type OutlineContrast, outlineContrast} from './outline.ts';
 import {
   CONTRAST_FAIL,
   CONTRAST_WARN,
@@ -149,27 +150,45 @@ function contrastFinding(
   scope: string,
   label: string,
   ratio: number | null,
+  outline: OutlineContrast | null,
 ): Finding[] {
+  const out: Finding[] = [];
+  if (outline?.covered) {
+    out.push({
+      status: 'WARN',
+      key: `${scope}:outline`,
+      message:
+        `${label} ${quoted(item.text)}: the outline (${outline.ring.color}) ` +
+        `covers most of the ${item.color} fill, so the letters read as ` +
+        'outline colour; thin the outline to under half the stem width',
+    });
+  }
   const level = ratio === null ? 'OK' : contrastLevel(ratio);
   if (ratio === null || level === 'OK') {
-    return [];
+    return out;
   }
   const need = level === 'FAIL' ? CONTRAST_FAIL : CONTRAST_WARN;
-  return [
-    {
-      status: level,
-      key: `${scope}:contrast`,
-      message:
-        `${label} ${quoted(item.text)}: contrast ${r2(ratio)}:1 (text ` +
-        `${item.color} on ${item.bg}), need at least ${need}:1`,
-    },
-  ];
+  const what = outline
+    ? `${item.color} text with a ${outline.ring.color} ${outline.ring.source} ` +
+      `on ${item.bg}: fill to background ${r2(outline.fillBg)}:1, fill to ` +
+      `outline ${r2(outline.fillRing)}:1, outline to background ` +
+      `${r2(outline.ringBg)}:1`
+    : `text ${item.color} on ${item.bg}`;
+  out.push({
+    status: level,
+    key: `${scope}:contrast`,
+    message:
+      `${label} ${quoted(item.text)}: contrast ${r2(ratio)}:1 (${what}), ` +
+      `need at least ${need}:1`,
+  });
+  return out;
 }
 
 /**
  * Measures one text box against the safe area, its own box, the words that
  * mean a missing value (`NaN`, `undefined`, `null`, `[object Object]`), the
- * minimum type size and the contrast limits.
+ * minimum type size and the contrast limits. An outlined text is judged
+ * by the edges a reader sees (see `outline.ts`).
  *
  * @param label Name of the scene or overlay for messages.
  */
@@ -183,14 +202,16 @@ export function measureItem(
   const edges = edgeFindings(item, spot, label);
   const fg = parseColor(item.color);
   const bg = parseColor(item.bg);
-  const contrast = fg && bg ? contrastRatio(fg, bg) : null;
+  const outline = outlineContrast(item);
+  const plain = fg && bg ? contrastRatio(fg, bg) : null;
+  const contrast = outline ? outline.ratio : plain;
   return {
     findings: [
       ...edges.out,
       ...clipFinding(item, scope, label),
       ...placeholderFinding(item, spot, scope, label),
       ...fontFinding(item, scope, label, short),
-      ...contrastFinding(item, scope, label, contrast),
+      ...contrastFinding(item, scope, label, contrast, outline),
     ],
     overflow: edges.overflow,
     fontFraction: item.fontSize / short,

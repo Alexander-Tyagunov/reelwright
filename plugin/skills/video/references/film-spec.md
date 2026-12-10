@@ -227,7 +227,7 @@ words of `text` in order (split at spaces, punctuation kept) and the film time a
   audio, or a forced aligner run on the narration with the text that was spoken. Align the spoken words ("eighty")
   and give their times to the words on screen ("80"). Evenly spread times do not match a real voice.
 - The highlight is drawn over the word, so check its contrast against the caption background by eye: the layout gate
-  measures the caption's own text colour only.
+  measures the caption's own text colour and its outline (references/qa-gates.md, "Outlined text"), not the highlight.
 - Proof: a 60-second Short with karaoke captions over a light picture, white words with a dark outline turning
   yellow (`docs/img/karaoke-captions.jpg` in the repository), approved by its owner on 9 December 2026.
 

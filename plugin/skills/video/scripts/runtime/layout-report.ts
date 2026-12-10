@@ -64,6 +64,25 @@ function visibleOpacity(el: HTMLElement, stage: HTMLElement): number {
   return visible ? op : 0;
 }
 
+/**
+ * Weight, stroke and shadow of a text in CSS pixels, like `fontSize`. Caption
+ * words may carry the outline themselves, so the first word is read when the
+ * element has none of its own.
+ */
+function outlineOf(el: HTMLElement, cs: CSSStyleDeclaration) {
+  const stroke = (s: CSSStyleDeclaration) =>
+    parseFloat(s.getPropertyValue('-webkit-text-stroke-width')) || 0;
+  const word = el.querySelector<HTMLElement>('.rw-w');
+  const plain = stroke(cs) === 0 && cs.textShadow === 'none';
+  const src = plain && word ? getComputedStyle(word) : cs;
+  return {
+    fontWeight: Number(src.fontWeight) || 400,
+    strokeWidth: round3(stroke(src)),
+    strokeColor: src.getPropertyValue('-webkit-text-stroke-color'),
+    textShadow: src.textShadow,
+  };
+}
+
 function describe(
   el: HTMLElement,
   op: number,
@@ -102,6 +121,7 @@ function describe(
     clipped:
       el.scrollWidth > el.clientWidth + 2 ||
       el.scrollHeight - el.clientHeight > 0.3 * fontSize,
+    ...outlineOf(el, cs),
   };
 }
 

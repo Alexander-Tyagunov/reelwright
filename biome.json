@@ -5,7 +5,9 @@
       "plugin/**/*.ts",
       "tests/**/*.ts",
       "*.json",
-      "plugin/**/*.json"
+      "plugin/**/*.json",
+      "!plugin/skills/ink-doodle/library",
+      "!plugin/skills/ink-doodle/icons_ledger.json"
     ]
   },
   "formatter": {

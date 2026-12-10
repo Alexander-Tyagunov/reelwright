@@ -310,6 +310,14 @@ export interface LayoutItem {
   /** CSS colour of the nearest opaque background. */
   bg: string;
   clipped: boolean;
+  /** Numeric font weight (400 regular, 700 bold). */
+  fontWeight?: number;
+  /** Width of `-webkit-text-stroke` in pixels, 0 when none. */
+  strokeWidth?: number;
+  /** CSS colour of the stroke. */
+  strokeColor?: string;
+  /** Computed `text-shadow`, or `none`. */
+  textShadow?: string;
 }
 
 /** Returned by `window.__layoutReport()` for the current time. */

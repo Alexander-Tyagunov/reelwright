@@ -170,3 +170,16 @@ export const SYNTAX_ERROR = `Reel.scene('broken-scene', (ctx, s) => {
   ctx.el.append(ctx.text('h2', 'rw-h2', s.heading);
 });
 `;
+
+/**
+ * Captions drawn as white words with a dark outline and no box (a common
+ * Shorts look). `width` is the outline in units of `--u`.
+ */
+export function outlinedCaptions(width: number): string {
+  return `const tag = document.createElement('style');
+tag.textContent = \`.rw-caption { background: transparent !important;
+  color: #fff !important; font-weight: 800;
+  -webkit-text-stroke: calc(var(--u) * ${width}) #111; }\`;
+document.head.append(tag);
+`;
+}

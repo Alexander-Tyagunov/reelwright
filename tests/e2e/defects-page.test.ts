@@ -103,6 +103,39 @@ describe('page gates catch seeded defects', {skip, timeout: 600_000}, () => {
     assert.match(detail(gate, /contrast/), /need at least 3:1/);
   });
 
+  it('outlined captions: white words with a dark outline on a light picture pass layout', async () => {
+    const p = ws.project(
+      'outline-readable',
+      {
+        meta: {title: 'Outlined captions', ...SMALL},
+        brand: {theme: 'light'},
+        scenes: [{type: 'title', duration: 3, title: 'Outlined captions'}],
+        captions: [{at: 0.5, dur: 2, text: 'White words with a dark outline'}],
+      },
+      {'outlined.js': scenes.outlinedCaptions(0.3)},
+    );
+    const {report} = await qa(p, PAGE);
+    const gate = gateOf(report, 'layout');
+    assert.equal(gate.status, 'PASS', JSON.stringify(gate.details));
+  });
+
+  it('outlined captions: an outline so thick it hides the white fill on a dark picture fails layout', async () => {
+    const p = ws.project(
+      'outline-hidden',
+      {
+        meta: {title: 'Outlined captions', ...SMALL},
+        scenes: [{type: 'title', duration: 3, title: 'Outlined captions'}],
+        captions: [{at: 0.5, dur: 2, text: 'White words with a dark outline'}],
+      },
+      {'outlined.js': scenes.outlinedCaptions(0.8)},
+    );
+    const {report} = await qa(p, PAGE);
+    const gate = gateOf(report, 'layout');
+    assert.equal(gate.status, 'FAIL');
+    assert.match(detail(gate, /outline \(/), /covers most of the .* fill/);
+    assert.match(detail(gate, /contrast/), /outline to background/);
+  });
+
   it('a label visible only mid-scene and placed off-frame fails layout once', async () => {
     const film = withScene('Mid label', {
       type: 'mid-label',

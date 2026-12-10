@@ -57,6 +57,15 @@ export const CONTRAST_FAIL = 3;
 /** Contrast ratio (WCAG, `n`:1) below which text warns. */
 export const CONTRAST_WARN = 4.5;
 
+/**
+ * Fraction of the font size an outline must reach past the letters on every
+ * side to count as a ring the reader sees (stroke: half its width).
+ */
+export const OUTLINE_RING_EM = 0.03;
+
+/** Stroke width over stem width above which the stroke hides the fill. */
+export const OUTLINE_COVER_WARN = 0.75;
+
 /** Seconds. A scene shorter than this triggers a pacing warning. */
 export const SCENE_MIN_S = 1.5;
 
