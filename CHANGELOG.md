@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (10 December 2026)
+
+From the jobs explainer (paper town) and a contributor's captions.
 
 - **Shot lint (Blender films).** `reel_blender.shot_lint` checks a shot from the scene before any render, with the
   pinhole projection, ray casts and the thin-lens blur circle: every text in view must be inside the frame, uncovered,

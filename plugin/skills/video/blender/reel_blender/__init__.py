@@ -32,7 +32,7 @@ Units: metres, frames at the scene fps, radians.
 """
 import importlib
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from . import motion, plate, craft, renderqueue, plan, holds, voice_timing  # noqa: F401  (usable without Blender)
 

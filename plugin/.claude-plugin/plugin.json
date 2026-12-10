@@ -1,7 +1,7 @@
 {
   "name": "reelwright",
   "displayName": "Reelwright",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Make short films in Blender from a premise, steered by your own recorded taste, and quick release, metrics and explainer videos from a JSON spec. One sample shot for your approval, then animation, assembly, measured quality gates and an independent review. Needs Blender and a Blender MCP server.",
   "author": {
     "name": "Alex Tyagunov"
