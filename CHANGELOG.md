@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (11 December 2026)
 
 - **Focus follows what is on screen** (jobs film, second pass). `fit_focus` counted a focus subject that was off
   screen, so a shot (W02d) focused on Pip 2 cm behind the lens and rendered soft from edge to edge. A subject now
